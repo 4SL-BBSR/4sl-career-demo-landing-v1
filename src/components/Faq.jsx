@@ -1,6 +1,6 @@
 import { Accordion, Container } from '@mantine/core';
 import { faqs } from '../data/content';
-import { SectionHeader } from './shared';
+import { SectionHeader, Hl } from './shared';
 
 export default function Faq() {
   return (
@@ -8,7 +8,7 @@ export default function Faq() {
       <Container>
         <SectionHeader
           eyebrow="Have Questions?"
-          title="Frequently Asked Questions"
+          title={<>Frequently Asked <Hl>Questions</Hl></>}
           description="Answers about programme access, certificates, live classes and SkillTrustAI."
         />
 

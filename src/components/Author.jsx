@@ -1,6 +1,7 @@
 import { Container, Text, Title } from '@mantine/core';
 import { IconBriefcase, IconShieldCheck, IconUserSearch } from '@tabler/icons-react';
 import { AUTHOR_PHOTO } from '../config';
+import { Hl } from './shared';
 
 const EXPERTISE = [
   { icon: IconShieldCheck, label: 'Background verification' },
@@ -34,7 +35,7 @@ export default function Author() {
               Learn From Industry Experience
             </Text>
             <Title order={2} mt={8} className="text-[1.5rem] leading-snug text-brand-950 md:text-[1.875rem]">
-              Practical Insights. Real-World Perspective.
+              Practical Insights. <Hl>Real-World</Hl> Perspective.
             </Title>
             <Text mt="md" size="md" className="text-slate-700">
               Career 360° is authored by <b>Manish Khan</b>, founder of 4SL Background Check Pvt. Ltd., drawing on

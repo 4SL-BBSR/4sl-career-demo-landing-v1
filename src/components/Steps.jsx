@@ -1,6 +1,6 @@
 import { Container, Text, Title } from '@mantine/core';
 import { steps } from '../data/content';
-import { SectionHeader } from './shared';
+import { SectionHeader, Hl } from './shared';
 
 export default function Steps() {
   return (
@@ -8,7 +8,7 @@ export default function Steps() {
       <Container>
         <SectionHeader
           eyebrow="Simple Process"
-          title="How to Get Started — in 5 Easy Steps"
+          title={<>How to Get Started — in 5 <Hl>Easy</Hl> Steps</>}
           description="Enrolment is quick and simple, so you can start learning without any hassle."
         />
 

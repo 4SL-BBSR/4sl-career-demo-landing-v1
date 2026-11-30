@@ -25,7 +25,7 @@ export default function MobilePayBar() {
           <div className="text-xl font-semibold leading-none text-brand-900">{PRICE}</div>
           <Text size="xs" className="text-slate-500">{PRICE_NOTE}</Text>
         </div>
-        <PayButton size="md" withPrice={false} label="Enrol Now" />
+        <PayButton size="md" withPrice={false} label="Enroll Now" />
       </div>
     </div>
   );

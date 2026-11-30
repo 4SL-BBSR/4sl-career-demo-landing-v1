@@ -1,6 +1,6 @@
 import { Container, Text, ThemeIcon } from '@mantine/core';
 import { painPoints } from '../data/content';
-import { PayButton, SectionHeader } from './shared';
+import { PayButton, SectionHeader, Hl } from './shared';
 
 export default function Problem() {
   return (
@@ -8,7 +8,7 @@ export default function Problem() {
       <Container>
         <SectionHeader
           eyebrow="The Career Challenge"
-          title="Degree Hai. Skills Hain. Lekin Career Direction Clear Hai?"
+          title={<>Degree Hai. Skills Hain. Lekin Career <Hl>Direction</Hl> Clear Hai?</>}
           description="Many students complete their education but still struggle to understand what employers expect. Career preparation requires more than academic qualifications."
         />
 

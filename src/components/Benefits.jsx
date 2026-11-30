@@ -1,6 +1,6 @@
 import { Container, Text, ThemeIcon, Title } from '@mantine/core';
 import { benefits } from '../data/content';
-import { SectionHeader } from './shared';
+import { SectionHeader, Hl } from './shared';
 
 export default function Benefits() {
   return (
@@ -8,7 +8,7 @@ export default function Benefits() {
       <Container>
         <SectionHeader
           eyebrow="Your Learning Benefits"
-          title="Everything Included in One Enrolment"
+          title={<><Hl>Everything</Hl> Included in One Enrolment</>}
           description="Recorded lessons, reading material, live support and certificates — all in a single programme."
         />
 

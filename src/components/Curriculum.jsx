@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Container, SegmentedControl, Text, Title } from '@mantine/core';
 import { curriculum, languages } from '../data/content';
-import { SectionHeader } from './shared';
+import { SectionHeader, Hl } from './shared';
 
 // Pre-compute running chapter numbers (01–25) across the stages.
 let counter = 0;
@@ -19,7 +19,7 @@ export default function Curriculum() {
       <Container>
         <SectionHeader
           eyebrow="What You Will Learn"
-          title="25 Chapters, Organised Into 4 Clear Stages"
+          title={<>25 Chapters, Organised Into 4 Clear <Hl>Stages</Hl></>}
           description="Practical chapters that take you from job-ready basics to leadership — so you always know what to learn next."
         />
 
@@ -69,14 +69,14 @@ export default function Curriculum() {
         </div>
 
         {/* Languages */}
-        <div className="mt-16 rounded-3xl border border-brand-100 bg-brand-50 p-6 md:p-10">
+        <div className="mt-12 rounded-3xl border border-brand-100 bg-brand-50 p-6 md:p-10">
           <div className="grid items-center gap-8 md:grid-cols-[1fr_1.2fr]">
             <div>
               <Text tt="uppercase" fw={500} fz="xs" className="tracking-[0.16em] text-brand-600">
                 Learn in Four Languages
               </Text>
               <Title order={3} mt={8} className="text-xl text-slate-900 md:text-[1.5rem]">
-                Your Language. Your Learning. Your Career.
+                Your Language. Your Learning. Your <Hl>Career</Hl>.
               </Title>
               <Text mt="sm" className="text-slate-600">
                 Recorded learning planned in Hindi, English, Bengali and Gujarati. Learn at your own pace, revisit

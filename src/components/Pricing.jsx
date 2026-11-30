@@ -2,7 +2,7 @@ import { Container, Text, Title } from '@mantine/core';
 import { IconCheck, IconShieldLock } from '@tabler/icons-react';
 import { PRICE, PRICE_NOTE } from '../config';
 import { benefits } from '../data/content';
-import { PayButton, SectionHeader } from './shared';
+import { PayButton, SectionHeader, Hl } from './shared';
 
 export default function Pricing() {
   return (
@@ -10,7 +10,7 @@ export default function Pricing() {
       <Container>
         <SectionHeader
           eyebrow="Enrol Today"
-          title="Start Your Career 360° Journey"
+          title={<>Start Your <Hl>Career 360°</Hl> Journey</>}
           description="Everything you need to plan, learn, verify and grow — in a single enrolment."
         />
 
@@ -45,7 +45,7 @@ export default function Pricing() {
               </ul>
 
               <div className="mt-8">
-                <PayButton size="xl" fullWidth label="Enrol Now" />
+                <PayButton size="xl" fullWidth label="Enroll Now" />
               </div>
               <Text size="xs" ta="center" mt="sm" className="flex items-center justify-center gap-1.5 text-slate-500">
                 <IconShieldLock size={14} /> Secure checkout · Access after payment confirmation

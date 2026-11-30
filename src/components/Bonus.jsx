@@ -1,6 +1,7 @@
 import { Alert, Badge, Container, Text, Title } from '@mantine/core';
 import { IconCircleCheckFilled, IconInfoCircle, IconSparkles } from '@tabler/icons-react';
 import { skillTrustFeatures } from '../data/content';
+import { Hl } from './shared';
 
 export default function Bonus() {
   return (
@@ -14,7 +15,7 @@ export default function Bonus() {
                 Bonus Included
               </Badge>
               <Title order={2} mt="md" className="text-[1.5rem] leading-snug text-slate-900 md:text-[1.875rem]">
-                Discover SkillTrustAI — the Future of AI-Powered Career Preparation
+                Discover <Hl>SkillTrustAI</Hl> — the Future of AI-Powered Career Preparation
               </Title>
               <Text mt="md" size="md" className="text-slate-600">
                 SkillTrustAI is an AI-powered career and professional trust platform concept from 4SL Background Check

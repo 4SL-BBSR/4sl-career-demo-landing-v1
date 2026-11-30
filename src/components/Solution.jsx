@@ -1,7 +1,7 @@
 import { Container, Text, ThemeIcon, Title } from '@mantine/core';
 import { IconQuote } from '@tabler/icons-react';
 import { journey } from '../data/content';
-import { SectionHeader } from './shared';
+import { SectionHeader, Hl } from './shared';
 
 export default function Solution() {
   return (
@@ -9,7 +9,7 @@ export default function Solution() {
       <Container>
         <SectionHeader
           eyebrow="Introducing Career 360°"
-          title="One Programme. 25 Practical Chapters. A Complete Career Learning Journey."
+          title={<>One Programme. 25 Practical Chapters. A Complete Career Learning <Hl>Journey</Hl>.</>}
           description="A practical learning programme developed by 4SL Academy, inspired by professional experience in recruitment, background verification, HR and corporate career challenges."
         />
 
@@ -20,7 +20,7 @@ export default function Solution() {
           </ThemeIcon>
           <div>
             <Title order={3} className="text-xl text-brand-950 md:text-xl">
-              Learn through a story you’ll relate to
+              Learn through a <Hl>story</Hl> you’ll relate to
             </Title>
             <Text mt="sm" className="text-slate-700">
               Follow <b>Rahul Kumar</b>, a young job seeker, and his mentor <b>Mr. Arjun Verma</b>. Through practical
@@ -34,8 +34,8 @@ export default function Solution() {
         <Text ta="center" tt="uppercase" fw={500} fz="xs" className="mb-2 tracking-[0.18em] text-brand-600">
           The Career 360° Journey
         </Text>
-        <Title order={3} ta="center" className="mb-10 text-xl text-brand-950 md:text-[1.5rem]">
-          Not just your first job — your whole career
+        <Title order={3} ta="center" className="mb-8 text-xl text-brand-950 md:text-[1.5rem]">
+          Not just your first job — your whole <Hl>career</Hl>
         </Title>
 
         <div className="relative grid gap-6 sm:grid-cols-2 lg:grid-cols-4">

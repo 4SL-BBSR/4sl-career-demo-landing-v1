@@ -1,6 +1,6 @@
 import { Container, Text, ThemeIcon, Title } from '@mantine/core';
 import { audience } from '../data/content';
-import { SectionHeader, PayButton } from './shared';
+import { SectionHeader, PayButton, Hl } from './shared';
 
 export default function Audience() {
   return (
@@ -8,7 +8,7 @@ export default function Audience() {
       <Container>
         <SectionHeader
           eyebrow="Find Your Path"
-          title="Who Is Career 360° For?"
+          title={<>Who Is <Hl>Career 360°</Hl> For?</>}
           description="Designed for learners at every stage — from college preparation to career advancement and leadership."
         />
 

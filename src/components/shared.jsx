@@ -12,7 +12,7 @@ export function PayButton({
   withPrice = true,
   fullWidth = false,
   inverted = false,
-  label = 'Pay Now',
+  label = 'Enroll Now',
   onClick,
   ...rest
 }) {
@@ -38,11 +38,16 @@ export function PayButton({
   );
 }
 
+/** Highlights one key word of a headline in the theme colour (#1F3A8A). Use `light` on navy backgrounds. */
+export function Hl({ children, light = false }) {
+  return <span className={light ? 'text-brand-200' : 'text-brand-800'}>{children}</span>;
+}
+
 /** Consistent heading block used at the top of every section. */
 export function SectionHeader({ eyebrow, title, description, light = false, align = 'center' }) {
   const centered = align === 'center';
   return (
-    <div className={`mb-10 md:mb-12 ${centered ? 'mx-auto max-w-2xl text-center' : 'max-w-2xl'}`}>
+    <div className={`mb-8 md:mb-10 ${centered ? 'mx-auto max-w-2xl text-center' : 'max-w-2xl'}`}>
       {eyebrow && (
         <Text
           tt="uppercase"

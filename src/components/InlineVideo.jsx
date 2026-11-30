@@ -26,7 +26,7 @@ function whenPageIdle(fn) {
 /**
  * Programme video for the hero.
  *  - Desktop only: autoplays once the page has loaded, with sound when the browser allows it;
- *    otherwise muted with "Tap to unmute", and the sound turns on at the first click / key press.
+ *    otherwise a silent preview plays, and at the first click / key press it restarts from 0:00 with sound.
  *  - Nothing is downloaded before that (preload="none"), so the page renders first.
  *  - While playing, scrolling the hero out of view floats the video in the bottom-right corner
  *    (small on mobile). The float can be muted/unmuted or closed.
@@ -40,6 +40,7 @@ const InlineVideo = forwardRef(function InlineVideo({ className = '' }, ref) {
   const [playing, setPlaying] = useState(false);
   const [inView, setInView] = useState(true);
   const [dismissed, setDismissed] = useState(false);
+  const previewRef = useRef(false); // true while the silent (muted) autoplay preview is running
 
   const floating = isFileVideo && started && playing && !inView && !dismissed;
 
@@ -56,6 +57,10 @@ const InlineVideo = forwardRef(function InlineVideo({ className = '' }, ref) {
       try {
         v.muted = false;
         await v.play();
+        // Some browsers accept play() with sound and then pause the video right away.
+        // Check it is really playing before treating it as a success.
+        await new Promise((r) => setTimeout(r, 400));
+        if (v.paused) throw new Error('paused by browser autoplay policy');
         setMuted(false); // set directly: no 'volumechange' fires if the element was never muted
         setStarted(true);
         return;
@@ -63,21 +68,25 @@ const InlineVideo = forwardRef(function InlineVideo({ className = '' }, ref) {
         /* sound blocked — fall back to muted */
       }
       try {
+        // Silent preview until the visitor interacts; then it restarts from 0:00 with sound.
         v.muted = true;
         await v.play();
+        previewRef.current = true;
         setMuted(true);
         setStarted(true);
-        const unmute = () => {
-          if (!v.paused) {
-            v.muted = false;
-            setMuted(false);
-          }
+        const startWithSound = (e) => {
+          const el = e.target instanceof Element ? e.target : null;
+          const onVideo = el && wrapRef.current?.contains(el);
+          // Ignore buttons, links, form fields and dialogs elsewhere on the page (e.g. Enroll Now),
+          // so the video doesn't start loudly behind the checkout form.
+          if (!onVideo && el?.closest('a, button, input, textarea, select, label, [role="dialog"]')) return;
           removeUnmuteListeners();
+          if (previewRef.current) restartWithSound();
         };
         const events = ['pointerdown', 'keydown'];
-        events.forEach((e) => window.addEventListener(e, unmute, { once: true, capture: true }));
+        events.forEach((ev) => window.addEventListener(ev, startWithSound, { capture: true }));
         removeUnmuteListeners = () =>
-          events.forEach((e) => window.removeEventListener(e, unmute, { capture: true }));
+          events.forEach((ev) => window.removeEventListener(ev, startWithSound, { capture: true }));
       } catch {
         /* autoplay fully blocked — the thumbnail + play button stays */
       }
@@ -117,9 +126,24 @@ const InlineVideo = forwardRef(function InlineVideo({ className = '' }, ref) {
     };
   }, []);
 
+  // Leaves the silent preview: rewind to the start so the visitor hears the video from 0:00.
+  function restartWithSound() {
+    const v = videoRef.current;
+    if (!v) return;
+    previewRef.current = false;
+    v.currentTime = 0;
+    v.muted = false;
+    setMuted(false);
+    v.play().catch(() => {});
+  }
+
   const playWithSound = () => {
     setStarted(true);
     setDismissed(false);
+    if (previewRef.current) {
+      restartWithSound();
+      return;
+    }
     const v = videoRef.current;
     if (v) {
       v.muted = false;
@@ -131,6 +155,10 @@ const InlineVideo = forwardRef(function InlineVideo({ className = '' }, ref) {
   const toggleMute = (e) => {
     e?.stopPropagation();
     const v = videoRef.current;
+    if (previewRef.current) {
+      restartWithSound();
+      return;
+    }
     if (v) {
       v.muted = !v.muted;
       setMuted(v.muted);
@@ -195,10 +223,10 @@ const InlineVideo = forwardRef(function InlineVideo({ className = '' }, ref) {
             type="button"
             onClick={playWithSound}
             className="absolute inset-0 flex cursor-pointer items-end justify-start border-0 bg-transparent p-3"
-            aria-label="Unmute video"
+            aria-label="Play video with sound"
           >
             <span className="flex items-center gap-1.5 rounded-full bg-black/65 px-3 py-1.5 text-xs font-medium text-white backdrop-blur">
-              <IconVolumeOff size={15} /> Tap to unmute
+              <IconVolume size={15} /> Click to play with sound
             </span>
           </button>
         )}

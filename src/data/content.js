@@ -140,7 +140,7 @@ export const skillTrustFeatures = [
 
 export const steps = [
   { title: 'Watch', text: 'Watch the 10-minute programme explanation video.' },
-  { title: 'Pay', text: 'Click Pay Now and complete secure checkout.' },
+  { title: 'Enroll', text: 'Click Enroll Now and complete secure checkout.' },
   { title: 'Access', text: 'Receive eligible recorded course materials after payment confirmation.' },
   { title: 'Learn', text: 'Watch chapters, read the e-book and follow the roadmap.' },
   { title: 'Participate', text: 'Attend scheduled live classes and complete certificate requirements.' },
