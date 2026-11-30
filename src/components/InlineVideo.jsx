@@ -56,6 +56,7 @@ const InlineVideo = forwardRef(function InlineVideo({ className = '' }, ref) {
       try {
         v.muted = false;
         await v.play();
+        setMuted(false); // set directly: no 'volumechange' fires if the element was never muted
         setStarted(true);
         return;
       } catch {
@@ -64,9 +65,13 @@ const InlineVideo = forwardRef(function InlineVideo({ className = '' }, ref) {
       try {
         v.muted = true;
         await v.play();
+        setMuted(true);
         setStarted(true);
         const unmute = () => {
-          if (!v.paused) v.muted = false;
+          if (!v.paused) {
+            v.muted = false;
+            setMuted(false);
+          }
           removeUnmuteListeners();
         };
         const events = ['pointerdown', 'keydown'];
@@ -118,6 +123,7 @@ const InlineVideo = forwardRef(function InlineVideo({ className = '' }, ref) {
     const v = videoRef.current;
     if (v) {
       v.muted = false;
+      setMuted(false);
       v.play().catch(() => {});
     }
   };
@@ -125,7 +131,10 @@ const InlineVideo = forwardRef(function InlineVideo({ className = '' }, ref) {
   const toggleMute = (e) => {
     e?.stopPropagation();
     const v = videoRef.current;
-    if (v) v.muted = !v.muted;
+    if (v) {
+      v.muted = !v.muted;
+      setMuted(v.muted);
+    }
   };
 
   const closeFloat = (e) => {
