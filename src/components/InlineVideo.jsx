@@ -4,6 +4,9 @@ import { VIDEO_POSTER, VIDEO_URL } from '../config';
 
 const isFileVideo = /\.(mp4|webm|ogg)(\?|$)/i.test(VIDEO_URL);
 
+/** Large screen with a mouse/trackpad — phones and tablets don't autoplay (saves mobile data). */
+const isDesktop = () => window.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)').matches;
+
 /** Run `fn` once the page has fully loaded and the browser is idle, so the video never blocks the page. */
 function whenPageIdle(fn) {
   let cancelled = false;
@@ -22,7 +25,8 @@ function whenPageIdle(fn) {
 
 /**
  * Programme video for the hero.
- *  - Autoplays muted once the page has loaded (browsers only allow muted autoplay), with "Tap to unmute".
+ *  - Desktop only: autoplays once the page has loaded, with sound when the browser allows it;
+ *    otherwise muted with "Tap to unmute", and the sound turns on at the first click / key press.
  *  - Nothing is downloaded before that (preload="none"), so the page renders first.
  *  - While playing, scrolling the hero out of view floats the video in the bottom-right corner
  *    (small on mobile). The float can be muted/unmuted or closed.
@@ -39,19 +43,45 @@ const InlineVideo = forwardRef(function InlineVideo({ className = '' }, ref) {
 
   const floating = isFileVideo && started && playing && !inView && !dismissed;
 
-  // 1. Muted autoplay after the page is loaded.
+  // 1. Desktop only: autoplay after the page is loaded — with sound if the browser allows it.
+  //    Browsers block autoplay with sound until the visitor has interacted with the site, so if that
+  //    is refused we start muted and switch the sound on at the visitor's first click / key press.
   useEffect(() => {
-    if (!isFileVideo) return undefined;
-    return whenPageIdle(() => {
+    if (!isFileVideo || !isDesktop()) return undefined;
+    let removeUnmuteListeners = () => {};
+
+    const cancelIdle = whenPageIdle(async () => {
       const v = videoRef.current;
       if (!v || !v.paused) return;
-      v.muted = true;
-      v.play()
-        .then(() => setStarted(true))
-        .catch(() => {
-          /* autoplay blocked (e.g. data saver) — the thumbnail + play button stays */
-        });
+      try {
+        v.muted = false;
+        await v.play();
+        setStarted(true);
+        return;
+      } catch {
+        /* sound blocked — fall back to muted */
+      }
+      try {
+        v.muted = true;
+        await v.play();
+        setStarted(true);
+        const unmute = () => {
+          if (!v.paused) v.muted = false;
+          removeUnmuteListeners();
+        };
+        const events = ['pointerdown', 'keydown'];
+        events.forEach((e) => window.addEventListener(e, unmute, { once: true, capture: true }));
+        removeUnmuteListeners = () =>
+          events.forEach((e) => window.removeEventListener(e, unmute, { capture: true }));
+      } catch {
+        /* autoplay fully blocked — the thumbnail + play button stays */
+      }
     });
+
+    return () => {
+      cancelIdle();
+      removeUnmuteListeners();
+    };
   }, []);
 
   // 2. Track whether the hero slot is on screen.
