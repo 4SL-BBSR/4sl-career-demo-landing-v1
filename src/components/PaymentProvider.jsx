@@ -1,0 +1,136 @@
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { Alert, Button, Modal, Stack, Text, TextInput } from '@mantine/core';
+import { IconAlertCircle, IconLock, IconMail, IconPhone, IconUser } from '@tabler/icons-react';
+import { PRICE, PRICE_NOTE } from '../config';
+import { fetchProgram, startPurchase } from '../lib/payment';
+
+const PaymentContext = createContext({ openCheckout: () => {}, isCheckoutOpen: false });
+export const usePayment = () => useContext(PaymentContext);
+
+const EMPTY = { name: '', email: '', mobile: '' };
+
+export default function PaymentProvider({ children }) {
+  const [opened, setOpened] = useState(false);
+  const [program, setProgram] = useState(null);
+  const [form, setForm] = useState(EMPTY);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    fetchProgram()
+      .then(setProgram)
+      .catch((e) => console.error('Could not load programme:', e));
+  }, []);
+
+  const openCheckout = useCallback(() => {
+    setError('');
+    setOpened(true);
+  }, []);
+
+  const close = () => {
+    if (!loading) setOpened(false);
+  };
+
+  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.currentTarget.value }));
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (loading) return;
+    if (!/^[6-9]\d{9}$/.test(form.mobile.trim())) {
+      setError('Please enter a valid 10-digit mobile number.');
+      return;
+    }
+    setLoading(true);
+    setError('');
+    try {
+      let programId = program?.program_id;
+      if (!programId) {
+        const p = await fetchProgram();
+        setProgram(p);
+        programId = p?.program_id;
+      }
+      const url = await startPurchase({ programId, ...form });
+      window.location.href = url;
+    } catch (err) {
+      setError(err.message || 'Unable to start payment. Please try again.');
+      setLoading(false);
+    }
+  };
+
+  return (
+    <PaymentContext.Provider value={{ openCheckout, isCheckoutOpen: opened }}>
+      {children}
+
+      <Modal
+        opened={opened}
+        onClose={close}
+        centered
+        radius="lg"
+        size="md"
+        title={<Text fw={600} size="lg">Complete your registration</Text>}
+        closeOnClickOutside={!loading}
+        closeOnEscape={!loading}
+      >
+        <div className="mb-5 flex items-center justify-between rounded-xl bg-brand-50 px-4 py-3">
+          <div>
+            <Text size="sm" fw={500} className="text-slate-800">Career 360° Programme</Text>
+            <Text size="xs" className="text-slate-500">{PRICE_NOTE}</Text>
+          </div>
+          <Text fw={600} size="xl" className="text-brand-800">{PRICE}</Text>
+        </div>
+
+        <form onSubmit={submit}>
+          <Stack gap="sm">
+            <TextInput
+              label="Full name"
+              placeholder="Enter your full name"
+              leftSection={<IconUser size={16} />}
+              value={form.name}
+              onChange={set('name')}
+              required
+              disabled={loading}
+              autoComplete="name"
+            />
+            <TextInput
+              label="Email address"
+              placeholder="Enter your email address"
+              type="email"
+              leftSection={<IconMail size={16} />}
+              value={form.email}
+              onChange={set('email')}
+              required
+              disabled={loading}
+              autoComplete="email"
+            />
+            <TextInput
+              label="Mobile number"
+              placeholder="10-digit mobile number"
+              type="tel"
+              inputMode="numeric"
+              maxLength={10}
+              leftSection={<IconPhone size={16} />}
+              value={form.mobile}
+              onChange={set('mobile')}
+              required
+              disabled={loading}
+              autoComplete="tel-national"
+            />
+
+            {error && (
+              <Alert color="red" variant="light" radius="md" icon={<IconAlertCircle size={18} />}>
+                {error}
+              </Alert>
+            )}
+
+            <Button type="submit" size="md" mt="xs" color="brand.8" loading={loading} fullWidth>
+              Continue to payment
+            </Button>
+            <Text size="xs" ta="center" className="flex items-center justify-center gap-1 text-slate-500">
+              <IconLock size={13} /> You’ll be redirected to the secure payment page
+            </Text>
+          </Stack>
+        </form>
+      </Modal>
+    </PaymentContext.Provider>
+  );
+}

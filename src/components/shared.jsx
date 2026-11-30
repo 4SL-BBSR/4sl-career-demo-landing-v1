@@ -1,0 +1,66 @@
+import { Button, Text, Title } from '@mantine/core';
+import { IconArrowRight } from '@tabler/icons-react';
+import { PRICE } from '../config';
+import { usePayment } from './PaymentProvider';
+
+/**
+ * Primary purchase button in the brand navy (#1F3A8A). Opens the registration → payment flow.
+ * Use `inverted` on dark backgrounds (white button, navy text).
+ */
+export function PayButton({
+  size = 'lg',
+  withPrice = true,
+  fullWidth = false,
+  inverted = false,
+  label = 'Pay Now',
+  onClick,
+  ...rest
+}) {
+  const { openCheckout } = usePayment();
+  return (
+    <Button
+      type="button"
+      size={size}
+      color={inverted ? 'gray.0' : 'brand.8'}
+      c={inverted ? 'brand.8' : undefined}
+      fullWidth={fullWidth}
+      rightSection={<IconArrowRight size={16} stroke={2.25} />}
+      className={`font-medium ${inverted ? 'shadow-lg' : 'shadow-md shadow-brand-800/20'}`}
+      {...rest}
+      onClick={(e) => {
+        onClick?.(e);
+        openCheckout();
+      }}
+    >
+      {label}
+      {withPrice ? ` — ${PRICE}` : ''}
+    </Button>
+  );
+}
+
+/** Consistent heading block used at the top of every section. */
+export function SectionHeader({ eyebrow, title, description, light = false, align = 'center' }) {
+  const centered = align === 'center';
+  return (
+    <div className={`mb-10 md:mb-12 ${centered ? 'mx-auto max-w-2xl text-center' : 'max-w-2xl'}`}>
+      {eyebrow && (
+        <Text
+          tt="uppercase"
+          fw={500}
+          fz={12}
+          className={`mb-2 tracking-[0.14em] ${light ? 'text-brand-200' : 'text-brand-600'}`}
+        >
+          {eyebrow}
+        </Text>
+      )}
+      <Title order={2} className={`text-[1.5rem] leading-snug md:text-[1.875rem] ${light ? 'text-white' : 'text-slate-900'}`}>
+        {title}
+      </Title>
+      {description && (
+        <Text size="md" mt="sm" className={light ? 'text-brand-100' : 'text-slate-600'}>
+          {description}
+        </Text>
+      )}
+    </div>
+  );
+}
