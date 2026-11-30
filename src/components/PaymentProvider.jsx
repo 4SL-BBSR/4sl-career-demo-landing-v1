@@ -3,6 +3,7 @@ import { Alert, Button, Modal, Stack, Text, TextInput } from '@mantine/core';
 import { IconAlertCircle, IconLock, IconMail, IconPhone, IconUser } from '@tabler/icons-react';
 import { PRICE, PRICE_NOTE } from '../config';
 import { fetchProgram, startPurchase } from '../lib/payment';
+import { allowLeave } from '../lib/leaveGuard';
 
 const PaymentContext = createContext({ openCheckout: () => {}, isCheckoutOpen: false });
 export const usePayment = () => useContext(PaymentContext);
@@ -50,6 +51,7 @@ export default function PaymentProvider({ children }) {
         programId = p?.program_id;
       }
       const url = await startPurchase({ programId, ...form });
+      allowLeave(); // no "Leave site?" prompt when going to the payment page
       window.location.href = url;
     } catch (err) {
       setError(err.message || 'Unable to start payment. Please try again.');

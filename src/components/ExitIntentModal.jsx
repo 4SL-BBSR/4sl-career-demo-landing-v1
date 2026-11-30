@@ -3,6 +3,7 @@ import { Button, Chip, Group, Modal, Text, Textarea, TextInput, Title } from '@m
 import { IconCircleCheckFilled, IconPhone, IconUser } from '@tabler/icons-react';
 import { EXIT_INTENT_DELAY_MS, EXIT_NOTE_ENDPOINT } from '../config';
 import { usePayment } from './PaymentProvider';
+import { allowLeave, isLeaveAllowed } from '../lib/leaveGuard';
 
 const SHOWN_KEY = 'c360_exit_popup_shown';
 const REASONS = ['Need more details', 'Price / payment', 'Will join later', 'Talk to a counsellor', 'Language query'];
@@ -103,6 +104,39 @@ export default function ExitIntentModal({ version = 'v1' }) {
     return cleanup;
   }, []);
 
+  // Tab close / reload / leaving: show the browser's native "Leave site?" confirmation.
+  // Browsers don't allow custom text there, so if the visitor clicks "Cancel" (stays),
+  // the quick-note popup opens right after. (If they leave, the page unloads and the timer never runs.)
+  useEffect(() => {
+    const onBeforeUnload = (e) => {
+      if (isLeaveAllowed()) return undefined;
+      e.preventDefault();
+      e.returnValue = ''; // required by Chrome/Edge to show the prompt
+      setTimeout(() => {
+        if (!checkoutOpenRef.current) {
+          markShown();
+          setOpened(true);
+        }
+      }, 400);
+      return '';
+    };
+
+    // Clicking a real link (policy pages, company site) shouldn't trigger the prompt.
+    const onLinkClick = (e) => {
+      const a = e.target.closest?.('a[href]');
+      if (!a) return;
+      const href = a.getAttribute('href') || '';
+      if (!href.startsWith('#') && a.target !== '_blank') allowLeave();
+    };
+
+    window.addEventListener('beforeunload', onBeforeUnload);
+    document.addEventListener('click', onLinkClick, true);
+    return () => {
+      window.removeEventListener('beforeunload', onBeforeUnload);
+      document.removeEventListener('click', onLinkClick, true);
+    };
+  }, []);
+
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.currentTarget.value }));
   const hasNote = form.note.trim() || reasons.length || form.mobile.trim();
 
@@ -119,6 +153,7 @@ export default function ExitIntentModal({ version = 'v1' }) {
         created_at: new Date().toISOString(),
       });
     }
+    if (action === 'leave_for_later') allowLeave(); // they chose to leave — don't ask again on close
     if (action === 'leave_for_later' && hasNote) {
       setDone(true);
       setTimeout(() => setOpened(false), 1600);
