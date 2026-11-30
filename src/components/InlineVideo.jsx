@@ -1,38 +1,116 @@
-import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
-import { IconPlayerPlayFilled } from '@tabler/icons-react';
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { IconPlayerPlayFilled, IconVolume, IconVolumeOff, IconX } from '@tabler/icons-react';
 import { VIDEO_POSTER, VIDEO_URL } from '../config';
 
 const isFileVideo = /\.(mp4|webm|ogg)(\?|$)/i.test(VIDEO_URL);
 
+/** Run `fn` once the page has fully loaded and the browser is idle, so the video never blocks the page. */
+function whenPageIdle(fn) {
+  let cancelled = false;
+  const run = () => {
+    if (cancelled) return;
+    if ('requestIdleCallback' in window) window.requestIdleCallback(() => !cancelled && fn(), { timeout: 2000 });
+    else setTimeout(() => !cancelled && fn(), 300);
+  };
+  if (document.readyState === 'complete') run();
+  else window.addEventListener('load', run, { once: true });
+  return () => {
+    cancelled = true;
+    window.removeEventListener('load', run);
+  };
+}
+
 /**
- * Programme video that plays in place. Shows the thumbnail with a play button until started.
- * Parent can call ref.current.play() (e.g. from a "Watch the video" button).
+ * Programme video for the hero.
+ *  - Autoplays muted once the page has loaded (browsers only allow muted autoplay), with "Tap to unmute".
+ *  - Nothing is downloaded before that (preload="none"), so the page renders first.
+ *  - While playing, scrolling the hero out of view floats the video in the bottom-right corner
+ *    (small on mobile). The float can be muted/unmuted or closed.
+ *  - Parent can call ref.current.play() to start with sound (e.g. "Watch the video" button).
  */
 const InlineVideo = forwardRef(function InlineVideo({ className = '' }, ref) {
+  const wrapRef = useRef(null);
   const videoRef = useRef(null);
   const [started, setStarted] = useState(false);
+  const [muted, setMuted] = useState(true);
+  const [playing, setPlaying] = useState(false);
+  const [inView, setInView] = useState(true);
+  const [dismissed, setDismissed] = useState(false);
 
-  const play = () => {
+  const floating = isFileVideo && started && playing && !inView && !dismissed;
+
+  // 1. Muted autoplay after the page is loaded.
+  useEffect(() => {
+    if (!isFileVideo) return undefined;
+    return whenPageIdle(() => {
+      const v = videoRef.current;
+      if (!v || !v.paused) return;
+      v.muted = true;
+      v.play()
+        .then(() => setStarted(true))
+        .catch(() => {
+          /* autoplay blocked (e.g. data saver) — the thumbnail + play button stays */
+        });
+    });
+  }, []);
+
+  // 2. Track whether the hero slot is on screen.
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el || !('IntersectionObserver' in window)) return undefined;
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.25 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // 3. Keep React state in sync with the <video> element.
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return undefined;
+    const onPlay = () => setPlaying(true);
+    const onPause = () => setPlaying(false);
+    const onVolume = () => setMuted(v.muted);
+    v.addEventListener('play', onPlay);
+    v.addEventListener('pause', onPause);
+    v.addEventListener('ended', onPause);
+    v.addEventListener('volumechange', onVolume);
+    return () => {
+      v.removeEventListener('play', onPlay);
+      v.removeEventListener('pause', onPause);
+      v.removeEventListener('ended', onPause);
+      v.removeEventListener('volumechange', onVolume);
+    };
+  }, []);
+
+  const playWithSound = () => {
     setStarted(true);
-    requestAnimationFrame(() => videoRef.current?.play().catch(() => {}));
+    setDismissed(false);
+    const v = videoRef.current;
+    if (v) {
+      v.muted = false;
+      v.play().catch(() => {});
+    }
   };
 
-  useImperativeHandle(ref, () => ({ play }));
+  const toggleMute = (e) => {
+    e?.stopPropagation();
+    const v = videoRef.current;
+    if (v) v.muted = !v.muted;
+  };
 
-  return (
-    <div className={`relative aspect-video w-full overflow-hidden rounded-3xl bg-brand-950 ${className}`}>
-      {isFileVideo ? (
-        <video
-          ref={videoRef}
-          src={VIDEO_URL}
-          poster={VIDEO_POSTER}
-          className="h-full w-full object-cover"
-          controls={started}
-          playsInline
-          preload="metadata"
-        />
-      ) : (
-        started && (
+  const closeFloat = (e) => {
+    e.stopPropagation();
+    setDismissed(true);
+    videoRef.current?.pause();
+  };
+
+  useImperativeHandle(ref, () => ({ play: playWithSound }));
+
+  if (!isFileVideo) {
+    // Embed (YouTube/Vimeo) fallback: click to load the iframe.
+    return (
+      <div className={`relative aspect-video w-full overflow-hidden rounded-3xl bg-brand-950 ${className}`}>
+        {started ? (
           <iframe
             src={VIDEO_URL}
             title="Career 360° programme video"
@@ -40,28 +118,97 @@ const InlineVideo = forwardRef(function InlineVideo({ className = '' }, ref) {
             allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
           />
-        )
-      )}
+        ) : (
+          <PosterButton onClick={() => setStarted(true)} />
+        )}
+      </div>
+    );
+  }
 
-      {!started && (
-        <button
-          type="button"
-          onClick={play}
-          aria-label="Play programme video"
-          className="group absolute inset-0 flex cursor-pointer items-center justify-center border-0 bg-cover bg-center p-0 text-white"
-          style={{ backgroundImage: `url(${VIDEO_POSTER})` }}
-        >
-          <span className="absolute inset-0 bg-brand-950/15 transition group-hover:bg-brand-950/30" />
-          <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-brand-800 text-white shadow-xl ring-8 ring-white/40 transition group-hover:scale-105">
-            <IconPlayerPlayFilled size={26} />
-          </span>
-          <span className="absolute bottom-3 left-3 rounded-full bg-black/55 px-3 py-1 text-xs font-medium backdrop-blur">
-            ▶ Watch before you enrol · 10 min
-          </span>
-        </button>
-      )}
+  return (
+    // The slot keeps its size in the hero while the video floats, so the layout never jumps.
+    <div ref={wrapRef} className={`relative aspect-video w-full rounded-3xl bg-brand-50 ${floating ? '' : className}`}>
+      <div
+        className={
+          floating
+            ? 'fixed bottom-[84px] right-3 z-[60] aspect-video w-[170px] overflow-hidden rounded-xl bg-black shadow-2xl ring-1 ring-black/10 sm:w-[260px] md:bottom-5 md:right-5 md:w-[360px] md:rounded-2xl'
+            : 'absolute inset-0 overflow-hidden rounded-3xl bg-brand-950'
+        }
+      >
+        <video
+          ref={videoRef}
+          src={VIDEO_URL}
+          poster={VIDEO_POSTER}
+          className="h-full w-full object-cover"
+          controls={started && !floating && !muted}
+          playsInline
+          muted
+          preload="none"
+          onClick={floating ? toggleMute : undefined}
+        />
+
+        {/* Before playback: thumbnail with play button */}
+        {!started && <PosterButton onClick={playWithSound} />}
+
+        {/* Muted autoplay in the hero: unmute prompt */}
+        {started && !floating && muted && (
+          <button
+            type="button"
+            onClick={playWithSound}
+            className="absolute inset-0 flex cursor-pointer items-end justify-start border-0 bg-transparent p-3"
+            aria-label="Unmute video"
+          >
+            <span className="flex items-center gap-1.5 rounded-full bg-black/65 px-3 py-1.5 text-xs font-medium text-white backdrop-blur">
+              <IconVolumeOff size={15} /> Tap to unmute
+            </span>
+          </button>
+        )}
+
+        {/* Floating mini-player controls */}
+        {floating && (
+          <>
+            <button
+              type="button"
+              onClick={closeFloat}
+              aria-label="Close video"
+              className="absolute right-1.5 top-1.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-0 bg-black/60 text-white backdrop-blur"
+            >
+              <IconX size={15} />
+            </button>
+            <button
+              type="button"
+              onClick={toggleMute}
+              aria-label={muted ? 'Unmute video' : 'Mute video'}
+              className="absolute bottom-1.5 left-1.5 flex h-7 cursor-pointer items-center gap-1 rounded-full border-0 bg-black/60 px-2 text-[11px] font-medium text-white backdrop-blur"
+            >
+              {muted ? <IconVolumeOff size={15} /> : <IconVolume size={15} />}
+              <span className="hidden sm:inline">{muted ? 'Unmute' : 'Mute'}</span>
+            </button>
+          </>
+        )}
+      </div>
     </div>
   );
 });
+
+function PosterButton({ onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="Play programme video"
+      className="group absolute inset-0 flex cursor-pointer items-center justify-center border-0 bg-cover bg-center p-0 text-white"
+      style={{ backgroundImage: `url(${VIDEO_POSTER})` }}
+    >
+      <span className="absolute inset-0 bg-brand-950/15 transition group-hover:bg-brand-950/30" />
+      <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-brand-800 text-white shadow-xl ring-8 ring-white/40 transition group-hover:scale-105">
+        <IconPlayerPlayFilled size={26} />
+      </span>
+      <span className="absolute bottom-3 left-3 rounded-full bg-black/55 px-3 py-1 text-xs font-medium backdrop-blur">
+        ▶ Watch before you enrol · 10 min
+      </span>
+    </button>
+  );
+}
 
 export default InlineVideo;
