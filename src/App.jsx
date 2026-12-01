@@ -14,6 +14,7 @@ import FinalCta from './components/FinalCta';
 import Footer from './components/Footer';
 import MobilePayBar from './components/MobilePayBar';
 import ExitIntentModal from './components/ExitIntentModal';
+import ErrorBoundary from './components/ErrorBoundary';
 
 /**
  * Section order follows the buyer's decision journey:
@@ -28,13 +29,12 @@ import ExitIntentModal from './components/ExitIntentModal';
  *  9. Objections  – FAQ
  * 10. Action      – Final call to action
  */
-// variant: 'v1' = clean white hero, 'v2' = brand navy hero. Everything else is shared.
-export default function App({ variant = 'v1' }) {
+export default function App() {
   return (
     <>
       <Navbar />
       <main>
-        <Hero dark={variant === 'v2'} />
+        <Hero />
         <Problem />
         <Solution />
         <Audience />
@@ -48,8 +48,12 @@ export default function App({ variant = 'v1' }) {
         <FinalCta />
       </main>
       <Footer />
-      <MobilePayBar />
-      <ExitIntentModal version={variant} />
+      <ErrorBoundary name="Mobile pay bar">
+        <MobilePayBar />
+      </ErrorBoundary>
+      <ErrorBoundary name="Exit popup">
+        <ExitIntentModal />
+      </ErrorBoundary>
     </>
   );
 }

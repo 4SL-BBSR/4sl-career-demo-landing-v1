@@ -1,6 +1,6 @@
 import { Button, Text, Title } from '@mantine/core';
 import { IconArrowRight } from '@tabler/icons-react';
-import { PRICE } from '../config';
+import { LOGO_FALLBACK_URL, LOGO_URL, PRICE } from '../config';
 import { usePayment } from './PaymentProvider';
 
 /**
@@ -35,6 +35,20 @@ export function PayButton({
       {label}
       {withPrice ? ` — ${PRICE}` : ''}
     </Button>
+  );
+}
+
+/** 4SL Academy logo; falls back to the old logo if the new file is missing. */
+export function Logo({ className = '' }) {
+  return (
+    <img
+      src={LOGO_URL}
+      alt="4SL Academy"
+      className={className}
+      onError={(e) => {
+        if (e.currentTarget.src !== LOGO_FALLBACK_URL) e.currentTarget.src = LOGO_FALLBACK_URL;
+      }}
+    />
   );
 }
 

@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Anchor, Burger, Container, Drawer, Group, Stack } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { LOGO_URL } from '../config';
-import { PayButton } from './shared';
+import { Logo, PayButton } from './shared';
 
 const NAV = [
   { label: 'Programme', href: '#programme' },
@@ -31,7 +30,7 @@ export default function Navbar() {
     >
       <Container className="flex h-16 items-center justify-between md:h-[72px]">
         <a href="#top" className="flex items-center gap-2 no-underline" aria-label="Career 360° home">
-          <img src={LOGO_URL} alt="4SL" className="h-9 w-auto md:h-10" />
+          <Logo className="block h-9 w-auto md:h-10" />
           <span className="hidden border-l border-slate-200 pl-2 text-sm font-semibold text-brand-800 sm:inline">
             Career 360°
           </span>

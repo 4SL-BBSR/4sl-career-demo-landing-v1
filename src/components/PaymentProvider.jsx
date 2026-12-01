@@ -4,6 +4,7 @@ import { IconAlertCircle, IconLock, IconMail, IconPhone, IconUser } from '@table
 import { PRICE, PRICE_NOTE } from '../config';
 import { fetchProgram, startPurchase } from '../lib/payment';
 import { allowLeave } from '../lib/leaveGuard';
+import ErrorBoundary from './ErrorBoundary';
 
 const PaymentContext = createContext({ openCheckout: () => {}, isCheckoutOpen: false });
 export const usePayment = () => useContext(PaymentContext);
@@ -63,6 +64,7 @@ export default function PaymentProvider({ children }) {
     <PaymentContext.Provider value={{ openCheckout, isCheckoutOpen: opened }}>
       {children}
 
+      <ErrorBoundary name="Checkout form" resetKey={opened}>
       <Modal
         opened={opened}
         onClose={close}
@@ -92,6 +94,7 @@ export default function PaymentProvider({ children }) {
               required
               disabled={loading}
               autoComplete="name"
+              data-autofocus /* focused when the form opens (instead of the close button) */
             />
             <TextInput
               label="Email address"
@@ -133,6 +136,7 @@ export default function PaymentProvider({ children }) {
           </Stack>
         </form>
       </Modal>
+      </ErrorBoundary>
     </PaymentContext.Provider>
   );
 }

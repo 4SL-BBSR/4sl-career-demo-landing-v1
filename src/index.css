@@ -45,19 +45,6 @@ h1, h2, h3, h4 {
       radial-gradient(600px 360px at -5% 105%, #eef2fb 0%, transparent 60%),
       #ffffff;
   }
-  /* v2 hero: brand navy gradient */
-  .hero-dark {
-    background:
-      radial-gradient(1000px 500px at 85% -10%, rgba(95, 127, 207, 0.45), transparent 60%),
-      radial-gradient(700px 400px at -10% 110%, rgba(61, 95, 184, 0.35), transparent 60%),
-      linear-gradient(160deg, #0f1d47 0%, #1f3a8a 55%, #243f92 100%);
-  }
-  .grid-pattern-light {
-    background-image:
-      linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-    background-size: 40px 40px;
-  }
   .dot-pattern {
     background-image: radial-gradient(rgba(31, 58, 138, 0.09) 1px, transparent 1px);
     background-size: 22px 22px;

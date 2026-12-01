@@ -47,7 +47,7 @@ async function sendNote(payload) {
  *  - touch devices: a fast scroll back up after reading part of the page
  * Shown at most once per browser session, never while the checkout form is open.
  */
-export default function ExitIntentModal({ version = 'v1' }) {
+export default function ExitIntentModal() {
   const { isCheckoutOpen } = usePayment();
   const [opened, setOpened] = useState(false);
   const [done, setDone] = useState(false);
@@ -149,7 +149,6 @@ export default function ExitIntentModal({ version = 'v1' }) {
         note: form.note.trim(),
         action, // 'stay' | 'leave_for_later'
         page: window.location.href,
-        version,
         created_at: new Date().toISOString(),
       });
     }

@@ -8,52 +8,29 @@ import InlineVideo from './InlineVideo';
 
 const TAGLINE = ['Plan', 'Learn', 'Verify', 'Grow'];
 
-/**
- * Hero section.
- *  - v1 (default): clean white background
- *  - v2 (`dark`):   brand navy gradient background
- */
-export default function Hero({ dark = false }) {
+// Hero styles (clean white background).
+const t = {
+  section: 'hero-bg border-b border-slate-100',
+  pattern: 'dot-pattern inset-y-0 right-0 hidden w-1/2 opacity-70 lg:block',
+  badge: 'border-brand-100 bg-brand-50 text-brand-800',
+  dot: 'bg-brand-800',
+  h1: 'text-slate-900',
+  accent: 'text-brand-800',
+  sub: 'text-slate-700',
+  chip: 'border-slate-200 bg-white text-brand-800',
+  arrow: 'text-slate-400',
+  body: 'text-slate-600',
+  trust: 'text-slate-500',
+  icon: 'text-brand-700',
+  video: 'border border-slate-200 shadow-xl shadow-brand-900/10',
+  tile: 'border border-slate-200 bg-white',
+  tileValue: 'text-brand-800',
+  tileLabel: 'text-slate-500',
+};
+
+export default function Hero() {
   const videoRef = useRef(null);
   const videoWrapRef = useRef(null);
-
-  const t = dark
-    ? {
-        section: 'hero-dark text-white',
-        pattern: 'grid-pattern-light inset-0 opacity-60',
-        badge: 'border-white/20 bg-white/10 text-white',
-        dot: 'bg-amber-400',
-        h1: 'text-white',
-        accent: 'text-brand-200',
-        sub: 'text-brand-100',
-        chip: 'border-white/20 bg-white/10 text-white',
-        arrow: 'text-brand-300',
-        body: 'text-brand-100',
-        trust: 'text-brand-100',
-        icon: 'text-brand-200',
-        video: 'ring-1 ring-white/20 shadow-2xl shadow-black/30',
-        tile: 'bg-white/10 ring-1 ring-white/15',
-        tileValue: 'text-white',
-        tileLabel: 'text-brand-100',
-      }
-    : {
-        section: 'hero-bg border-b border-slate-100',
-        pattern: 'dot-pattern inset-y-0 right-0 hidden w-1/2 opacity-70 lg:block',
-        badge: 'border-brand-100 bg-brand-50 text-brand-800',
-        dot: 'bg-brand-800',
-        h1: 'text-slate-900',
-        accent: 'text-brand-800',
-        sub: 'text-slate-700',
-        chip: 'border-slate-200 bg-white text-brand-800',
-        arrow: 'text-slate-400',
-        body: 'text-slate-600',
-        trust: 'text-slate-500',
-        icon: 'text-brand-700',
-        video: 'border border-slate-200 shadow-xl shadow-brand-900/10',
-        tile: 'border border-slate-200 bg-white',
-        tileValue: 'text-brand-800',
-        tileLabel: 'text-slate-500',
-      };
 
   const watch = () => {
     videoWrapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -96,14 +73,13 @@ export default function Hero({ dark = false }) {
             </Text>
 
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <PayButton size="lg" inverted={dark} />
+              <PayButton size="lg" />
               <Button
                 size="lg"
-                variant={dark ? 'subtle' : 'default'}
-                color={dark ? 'gray.0' : undefined}
-                leftSection={<IconPlayerPlayFilled size={14} className={dark ? 'text-white' : 'text-brand-800'} />}
+                variant="default"
+                leftSection={<IconPlayerPlayFilled size={14} className="text-brand-800" />}
                 onClick={watch}
-                className={`font-medium ${dark ? 'text-white hover:bg-white/10' : 'text-slate-800'}`}
+                className="font-medium text-slate-800"
               >
                 Watch the video
               </Button>

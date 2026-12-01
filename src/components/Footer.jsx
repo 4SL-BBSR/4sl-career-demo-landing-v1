@@ -1,5 +1,6 @@
 import { Anchor, Container, Text } from '@mantine/core';
-import { LINKS, LOGO_URL } from '../config';
+import { LINKS } from '../config';
+import { Logo } from './shared';
 
 export default function Footer() {
   return (
@@ -8,7 +9,7 @@ export default function Footer() {
         <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
           <div className="flex items-center gap-3">
             <span className="rounded-lg bg-white p-1.5">
-              <img src={LOGO_URL} alt="4SL" className="block h-8 w-auto" />
+              <Logo className="block h-8 w-auto" />
             </span>
             <span className="font-semibold text-white">Career 360°</span>
           </div>
