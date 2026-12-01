@@ -137,7 +137,11 @@ export default function ExitIntentModal() {
     };
   }, []);
 
-  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.currentTarget.value }));
+  // Read the value right away: React clears e.currentTarget before the state updater runs.
+  const set = (key) => (e) => {
+    const { value } = e.currentTarget;
+    setForm((f) => ({ ...f, [key]: value }));
+  };
   const hasNote = form.note.trim() || reasons.length || form.mobile.trim();
 
   const finish = async (action) => {
