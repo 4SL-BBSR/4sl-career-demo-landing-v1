@@ -1,6 +1,5 @@
-import { useRef } from 'react';
-import { Button, Container, Text, Title } from '@mantine/core';
-import { IconPlayerPlayFilled, IconShieldLock, IconCircleCheckFilled } from '@tabler/icons-react';
+import { Container, Text, Title } from '@mantine/core';
+import { IconShieldLock, IconCircleCheckFilled } from '@tabler/icons-react';
 import { PRICE_NOTE } from '../config';
 import { useProgram } from './PaymentProvider';
 import { highlights } from '../data/content';
@@ -12,7 +11,6 @@ const TAGLINE = ['Plan', 'Learn', 'Verify', 'Grow'];
 // Hero styles (clean white background).
 const t = {
   section: 'hero-bg border-b border-slate-100',
-  pattern: 'dot-pattern inset-y-0 right-0 hidden w-1/2 opacity-70 lg:block',
   badge: 'border-brand-100 bg-brand-50 text-brand-800',
   dot: 'bg-brand-800',
   h1: 'text-slate-900',
@@ -31,17 +29,8 @@ const t = {
 
 export default function Hero() {
   const { price } = useProgram();
-  const videoRef = useRef(null);
-  const videoWrapRef = useRef(null);
-
-  const watch = () => {
-    videoWrapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    videoRef.current?.play();
-  };
-
   return (
     <section id="top" className={`relative overflow-hidden ${t.section}`}>
-      <div className={`pointer-events-none absolute ${t.pattern}`} />
       <Container className="relative py-12 md:py-20">
         <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
           {/* Left — the promise */}
@@ -76,15 +65,6 @@ export default function Hero() {
 
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
               <PayButton size="lg" />
-              <Button
-                size="lg"
-                variant="default"
-                leftSection={<IconPlayerPlayFilled size={14} className="text-brand-800" />}
-                onClick={watch}
-                className="font-medium text-slate-800"
-              >
-                Watch the video
-              </Button>
             </div>
 
             <div className={`mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[13px] ${t.trust}`}>
@@ -98,8 +78,8 @@ export default function Hero() {
           </div>
 
           {/* Right — programme video + key facts */}
-          <div id="video" ref={videoWrapRef} className="scroll-mt-24">
-            <InlineVideo ref={videoRef} className={t.video} />
+          <div id="video" className="scroll-mt-24">
+            <InlineVideo className={t.video} />
 
             <div className="mt-4 grid grid-cols-4 gap-2 sm:gap-3">
               {highlights.map((h) => (
