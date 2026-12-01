@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Text } from '@mantine/core';
-import { PRICE, PRICE_NOTE } from '../config';
+import { PRICE_NOTE } from '../config';
+import { useProgram } from './PaymentProvider';
 import { PayButton } from './shared';
 
 /** Sticky purchase bar on small screens, shown once the hero has scrolled away. */
 export default function MobilePayBar() {
+  const { price } = useProgram();
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -22,7 +24,7 @@ export default function MobilePayBar() {
     >
       <div className="flex items-center justify-between gap-3">
         <div>
-          <div className="text-xl font-semibold leading-none text-brand-900">{PRICE}</div>
+          <div className="text-xl font-semibold leading-none text-brand-900">{price}</div>
           <Text size="xs" className="text-slate-500">{PRICE_NOTE}</Text>
         </div>
         <PayButton size="md" withPrice={false} label="Enroll Now" />

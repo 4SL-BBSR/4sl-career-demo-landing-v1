@@ -1,7 +1,8 @@
 import { useRef } from 'react';
 import { Button, Container, Text, Title } from '@mantine/core';
 import { IconPlayerPlayFilled, IconShieldLock, IconCircleCheckFilled } from '@tabler/icons-react';
-import { PRICE, PRICE_NOTE } from '../config';
+import { PRICE_NOTE } from '../config';
+import { useProgram } from './PaymentProvider';
 import { highlights } from '../data/content';
 import { PayButton } from './shared';
 import InlineVideo from './InlineVideo';
@@ -29,6 +30,7 @@ const t = {
 };
 
 export default function Hero() {
+  const { price } = useProgram();
   const videoRef = useRef(null);
   const videoWrapRef = useRef(null);
 
@@ -90,7 +92,7 @@ export default function Hero() {
                 <IconShieldLock size={15} className={t.icon} /> Secure checkout
               </span>
               <span className="flex items-center gap-1.5">
-                <IconCircleCheckFilled size={15} className={t.icon} /> {PRICE} ({PRICE_NOTE})
+                <IconCircleCheckFilled size={15} className={t.icon} /> {price} ({PRICE_NOTE})
               </span>
             </div>
           </div>

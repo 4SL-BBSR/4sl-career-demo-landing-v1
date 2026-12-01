@@ -5,10 +5,30 @@ import { PRICE, PRICE_NOTE } from '../config';
 import { fetchProgram, startPurchase } from '../lib/payment';
 import { allowLeave } from '../lib/leaveGuard';
 import { toMobileDigits } from '../lib/mobile';
+import { featureLabels, formatPrice, validityLabel } from '../lib/program';
 import ErrorBoundary from './ErrorBoundary';
 
-const PaymentContext = createContext({ openCheckout: () => {}, isCheckoutOpen: false });
+const PaymentContext = createContext({ openCheckout: () => {}, isCheckoutOpen: false, program: null });
 export const usePayment = () => useContext(PaymentContext);
+
+/**
+ * Programme details from the API (code 4SL_CAREER_360): name, price, validity and features.
+ * Until the API answers (or if it fails), the price falls back to PRICE in config.js.
+ */
+export function useProgram() {
+  const { program } = usePayment();
+  return programDetails(program);
+}
+
+function programDetails(program) {
+  return {
+    loaded: Boolean(program),
+    name: program?.name || 'Career 360° Programme',
+    price: (program && formatPrice(program.price, program.currency)) || PRICE,
+    validity: validityLabel(program?.validity_days),
+    features: featureLabels(program),
+  };
+}
 
 const EMPTY = { name: '', email: '', mobile: '' };
 
@@ -21,9 +41,14 @@ export default function PaymentProvider({ children }) {
 
   useEffect(() => {
     fetchProgram()
-      .then(setProgram)
+      .then((p) => {
+        if (import.meta.env.DEV) console.debug('[Career 360°] programme from API:', JSON.stringify(p));
+        setProgram(p);
+      })
       .catch((e) => console.error('Could not load programme:', e));
   }, []);
+
+  const details = programDetails(program);
 
   const openCheckout = useCallback(() => {
     setError('');
@@ -67,7 +92,7 @@ export default function PaymentProvider({ children }) {
   };
 
   return (
-    <PaymentContext.Provider value={{ openCheckout, isCheckoutOpen: opened }}>
+    <PaymentContext.Provider value={{ openCheckout, isCheckoutOpen: opened, program }}>
       {children}
 
       <ErrorBoundary name="Checkout form" resetKey={opened}>
@@ -83,10 +108,13 @@ export default function PaymentProvider({ children }) {
       >
         <div className="mb-5 flex items-center justify-between rounded-xl bg-brand-50 px-4 py-3">
           <div>
-            <Text size="sm" fw={500} className="text-slate-800">Career 360° Programme</Text>
-            <Text size="xs" className="text-slate-500">{PRICE_NOTE}</Text>
+            <Text size="sm" fw={500} className="text-slate-800">{details.name}</Text>
+            <Text size="xs" className="text-slate-500">
+              {PRICE_NOTE}
+              {details.validity ? ` · ${details.validity}` : ''}
+            </Text>
           </div>
-          <Text fw={600} size="xl" className="text-brand-800">{PRICE}</Text>
+          <Text fw={600} size="xl" className="text-brand-800">{details.price}</Text>
         </div>
 
         <form onSubmit={submit}>

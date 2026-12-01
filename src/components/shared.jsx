@@ -1,7 +1,7 @@
 import { Button, Text, Title } from '@mantine/core';
 import { IconArrowRight } from '@tabler/icons-react';
-import { LOGO_FALLBACK_URL, LOGO_URL, PRICE } from '../config';
-import { usePayment } from './PaymentProvider';
+import { LOGO_FALLBACK_URL, LOGO_URL } from '../config';
+import { usePayment, useProgram } from './PaymentProvider';
 
 /**
  * Primary purchase button in the brand navy (#1F3A8A). Opens the registration → payment flow.
@@ -17,6 +17,7 @@ export function PayButton({
   ...rest
 }) {
   const { openCheckout } = usePayment();
+  const { price } = useProgram();
   return (
     <Button
       type="button"
@@ -33,7 +34,7 @@ export function PayButton({
       }}
     >
       {label}
-      {withPrice ? ` — ${PRICE}` : ''}
+      {withPrice ? ` — ${price}` : ''}
     </Button>
   );
 }
