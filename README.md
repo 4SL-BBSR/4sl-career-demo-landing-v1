@@ -43,7 +43,7 @@ The `success_url` sent to the payment API is built from the **current site addre
 ## Configuration — `src/config.js`
 
 - **Video:** `VIDEO_URL` and `VIDEO_POSTER`. The video plays inline in the hero.
-- **Exit popup:** set `EXIT_NOTE_ENDPOINT` to the URL that should receive notes (sent as a JSON POST). While it is empty, notes are only logged to the browser console.
+- **Exit popup:** saves leads to `POST {VITE_BASE_URL_CAREER}/public/enquiry` as `{ name, mobile, email, state, verification, remark, source }`. `ENQUIRY_SOURCE` (`landing-page`) and `ENQUIRY_VERIFICATION` (`Self-Verification`) are set in `config.js`; `remark` = the picked chips + the typed note.
 - **Logo:** `public/logo.jpeg` (`LOGO_URL`).
 - **Content:** landing page text lives in `src/data/content.js`; policy text in `src/data/policies.js`.
 

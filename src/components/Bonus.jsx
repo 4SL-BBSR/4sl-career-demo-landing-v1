@@ -1,7 +1,7 @@
 import { Badge, Container, Text, Title } from '@mantine/core';
 import { IconCircleCheckFilled, IconSparkles } from '@tabler/icons-react';
 import { skillTrustFeatures } from '../data/content';
-import { Hl } from './shared';
+import { Hl, PayButton } from './shared';
 
 export default function Bonus() {
   return (
@@ -22,6 +22,9 @@ export default function Bonus() {
                 Pvt. Ltd. Its <b className="text-slate-900">60-minute awareness training</b> introduces the proposed
                 capabilities.
               </Text>
+              <div className="mt-6">
+                <PayButton size="md" />
+              </div>
             </div>
 
             <ul className="m-0 list-none space-y-3 p-0">

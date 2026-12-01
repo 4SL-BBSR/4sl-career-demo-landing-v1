@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, Chip, Group, Modal, Text, Textarea, TextInput, Title } from '@mantine/core';
-import { IconCircleCheckFilled, IconPhone, IconUser } from '@tabler/icons-react';
-import { EXIT_INTENT_DELAY_MS, EXIT_NOTE_ENDPOINT } from '../config';
+import { Alert, Button, Chip, Group, Modal, Select, Text, Textarea, TextInput, Title } from '@mantine/core';
+import { IconAlertCircle, IconCircleCheckFilled, IconMail, IconMapPin, IconPhone, IconUser } from '@tabler/icons-react';
+import { EXIT_INTENT_DELAY_MS } from '../config';
 import { usePayment } from './PaymentProvider';
 import { allowLeave, isLeaveAllowed } from '../lib/leaveGuard';
 import { toMobileDigits } from '../lib/mobile';
+import { sendEnquiry } from '../lib/enquiry';
+import { INDIAN_STATES } from '../data/states';
 
 const SHOWN_KEY = 'c360_exit_popup_shown';
 const REASONS = ['Need more details', 'Price / payment', 'Will join later', 'Talk to a counsellor', 'Language query'];
@@ -24,21 +26,16 @@ const markShown = () => {
   }
 };
 
-async function sendNote(payload) {
-  if (!EXIT_NOTE_ENDPOINT) {
-    console.info('[Career 360°] Exit note (no EXIT_NOTE_ENDPOINT configured, not sent):', payload);
-    return;
-  }
-  try {
-    await fetch(EXIT_NOTE_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      keepalive: true, // lets the request finish even if the visitor leaves right after
-    });
-  } catch (e) {
-    console.error('Could not send exit note:', e);
-  }
+const EMPTY_FORM = { name: '', mobile: '', email: '', state: '', note: '' };
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** Field errors for a lead. Name and a 10-digit mobile are required; email only checked if given. */
+function validate(form) {
+  const errors = {};
+  if (!form.name.trim()) errors.name = 'Please enter your name';
+  if (!/^[6-9]\d{9}$/.test(form.mobile)) errors.mobile = 'Enter a valid 10-digit mobile number';
+  if (form.email.trim() && !EMAIL_RE.test(form.email.trim())) errors.email = 'Enter a valid email address';
+  return errors;
 }
 
 /**
@@ -52,8 +49,11 @@ export default function ExitIntentModal() {
   const { isCheckoutOpen } = usePayment();
   const [opened, setOpened] = useState(false);
   const [done, setDone] = useState(false);
-  const [form, setForm] = useState({ name: '', mobile: '', note: '' });
+  const [form, setForm] = useState(EMPTY_FORM);
   const [reasons, setReasons] = useState([]);
+  const [errors, setErrors] = useState({});
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState('');
   const checkoutOpenRef = useRef(isCheckoutOpen);
   checkoutOpenRef.current = isCheckoutOpen;
 
@@ -143,27 +143,36 @@ export default function ExitIntentModal() {
     const raw = e.currentTarget.value;
     const value = key === 'mobile' ? toMobileDigits(raw) : raw; // digits only, max 10
     setForm((f) => ({ ...f, [key]: value }));
+    setErrors((er) => ({ ...er, [key]: undefined }));
   };
-  const hasNote = form.note.trim() || reasons.length || form.mobile.trim();
+
+  // Anything typed or picked? If not, the buttons just close the popup without saving a lead.
+  const touched =
+    reasons.length > 0 || Object.values(form).some((v) => String(v).trim() !== '');
 
   const finish = async (action) => {
-    if (hasNote) {
-      await sendNote({
-        name: form.name.trim(),
-        mobile: form.mobile.trim(),
-        reasons,
-        note: form.note.trim(),
-        action, // 'stay' | 'leave_for_later'
-        page: window.location.href,
-        created_at: new Date().toISOString(),
-      });
-    }
     if (action === 'leave_for_later') allowLeave(); // they chose to leave — don't ask again on close
-    if (action === 'leave_for_later' && hasNote) {
+    if (!touched) {
+      setOpened(false);
+      return;
+    }
+
+    const found = validate(form);
+    setErrors(found);
+    if (Object.keys(found).length) return;
+
+    setSending(true);
+    setSendError('');
+    try {
+      // remark: selected chips + free-text note, e.g. "Price / payment, Will join later — Need EMI"
+      const remark = [reasons.join(', '), form.note.trim()].filter(Boolean).join(' — ');
+      await sendEnquiry({ ...form, remark });
       setDone(true);
       setTimeout(() => setOpened(false), 1600);
-    } else {
-      setOpened(false);
+    } catch (e) {
+      setSendError(e.message || 'Could not save your details. Please try again.');
+    } finally {
+      setSending(false);
     }
   };
 
@@ -218,32 +227,71 @@ export default function ExitIntentModal() {
           />
           <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
             <TextInput
-              placeholder="Your name"
+              placeholder="Your name *"
+              aria-label="Your name"
               leftSection={<IconUser size={15} />}
               value={form.name}
               onChange={set('name')}
+              error={errors.name}
+              disabled={sending}
               autoComplete="name"
             />
             <TextInput
-              placeholder="Mobile (for a callback)"
+              placeholder="Mobile (for a callback) *"
+              aria-label="Mobile number"
               type="tel"
               inputMode="numeric"
               pattern="[0-9]*"
               leftSection={<IconPhone size={15} />}
               value={form.mobile}
               onChange={set('mobile')}
+              error={errors.mobile}
+              disabled={sending}
               autoComplete="tel-national"
+            />
+            <TextInput
+              placeholder="Email (optional)"
+              aria-label="Email address"
+              type="email"
+              leftSection={<IconMail size={15} />}
+              value={form.email}
+              onChange={set('email')}
+              error={errors.email}
+              disabled={sending}
+              autoComplete="email"
+            />
+            <Select
+              placeholder="State (optional)"
+              aria-label="State"
+              data={INDIAN_STATES}
+              searchable
+              clearable
+              leftSection={<IconMapPin size={15} />}
+              value={form.state || null}
+              onChange={(v) => setForm((f) => ({ ...f, state: v || '' }))}
+              disabled={sending}
+              nothingFoundMessage="No match"
+              comboboxProps={{ withinPortal: true, zIndex: 400 }}
             />
           </div>
 
+          {sendError && (
+            <Alert mt="sm" color="red" variant="light" radius="md" icon={<IconAlertCircle size={18} />}>
+              {sendError}
+            </Alert>
+          )}
+
           <div className="mt-5 flex flex-col gap-2 sm:flex-row-reverse">
-            <Button fullWidth color="brand.8" onClick={() => finish('stay')}>
+            <Button fullWidth color="brand.8" loading={sending} onClick={() => finish('stay')}>
               Stay &amp; Continue
             </Button>
-            <Button fullWidth variant="default" onClick={() => finish('leave_for_later')}>
+            <Button fullWidth variant="default" disabled={sending} onClick={() => finish('leave_for_later')}>
               Leave for Later
             </Button>
           </div>
+          <Text size="xs" ta="center" mt={8} className="text-slate-400">
+            Leave the fields empty to just close. Name and mobile are needed to save a note.
+          </Text>
         </>
       )}
     </Modal>

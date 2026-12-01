@@ -36,10 +36,10 @@ export const SUPPORT = { email: 'sales@4slonline.com', phone: '+91 9124570367' }
 export const VIDEO_URL = 'https://4sl-career.career360ai.com/safe-life-video.mp4';
 export const VIDEO_POSTER = 'https://4sl-career.career360ai.com/safe-life.png';
 
-// Exit-intent popup ("Leaving already?" + quick note).
-// Notes are POSTed as JSON to this URL: { name, mobile, reasons, note, action, page, created_at }.
-// Leave empty until an endpoint exists. Notes are then only logged to the browser console (not saved).
-export const EXIT_NOTE_ENDPOINT = '';
+// Exit-intent popup ("Leaving already?" + quick note) saves leads via POST {API_BASE}/public/enquiry
+// with { name, mobile, email, state, verification, remark, source }.
+export const ENQUIRY_SOURCE = 'landing-page';
+export const ENQUIRY_VERIFICATION = 'Self-Verification';
 // Wait this long after the page loads before the popup can appear.
 export const EXIT_INTENT_DELAY_MS = 8000;
 
