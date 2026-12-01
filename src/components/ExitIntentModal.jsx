@@ -29,12 +29,13 @@ const markShown = () => {
 const EMPTY_FORM = { name: '', mobile: '', email: '', state: '', note: '' };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-/** Field errors for a lead. Name and a 10-digit mobile are required; email only checked if given. */
+/** Field errors for a lead. Name, a 10-digit mobile and a valid email are required. */
 function validate(form) {
   const errors = {};
   if (!form.name.trim()) errors.name = 'Please enter your name';
   if (!/^[6-9]\d{9}$/.test(form.mobile)) errors.mobile = 'Enter a valid 10-digit mobile number';
-  if (form.email.trim() && !EMAIL_RE.test(form.email.trim())) errors.email = 'Enter a valid email address';
+  if (!form.email.trim()) errors.email = 'Please enter your email';
+  else if (!EMAIL_RE.test(form.email.trim())) errors.email = 'Enter a valid email address';
   return errors;
 }
 
@@ -250,7 +251,7 @@ export default function ExitIntentModal() {
               autoComplete="tel-national"
             />
             <TextInput
-              placeholder="Email (optional)"
+              placeholder="Email *"
               aria-label="Email address"
               type="email"
               leftSection={<IconMail size={15} />}
@@ -290,7 +291,7 @@ export default function ExitIntentModal() {
             </Button>
           </div>
           <Text size="xs" ta="center" mt={8} className="text-slate-400">
-            Leave the fields empty to just close. Name and mobile are needed to save a note.
+            Leave the fields empty to just close. Name, mobile and email are needed to save a note.
           </Text>
         </>
       )}
