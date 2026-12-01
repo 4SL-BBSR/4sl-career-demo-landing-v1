@@ -49,6 +49,8 @@ export const EXIT_INTENT_DELAY_MS = 8000;
 export const AUTHOR_PHOTO = '/manish-khan.png';
 
 export const PRICE = '₹999';
+// Numeric price for Meta Pixel events when the API price isn't available (e.g. on the /success page).
+export const PRICE_VALUE = 999;
 export const PRICE_NOTE = 'Including GST';
 
 // 4SL Academy logo (public/logo.jpeg)

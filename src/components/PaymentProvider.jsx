@@ -1,12 +1,13 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Alert, Button, Modal, Stack, Text, TextInput } from '@mantine/core';
 import { IconAlertCircle, IconLock, IconMail, IconPhone, IconUser } from '@tabler/icons-react';
-import { PRICE, PRICE_NOTE } from '../config';
+import { PRICE, PRICE_NOTE, PRICE_VALUE } from '../config';
 import { fetchProgram, startPurchase } from '../lib/payment';
 import { allowLeave } from '../lib/leaveGuard';
 import { toMobileDigits } from '../lib/mobile';
 import { featureLabels, formatPrice, validityLabel } from '../lib/program';
 import ErrorBoundary from './ErrorBoundary';
+import { CONTENT_NAME, track } from '../lib/pixel';
 
 const PaymentContext = createContext({ openCheckout: () => {}, isCheckoutOpen: false, program: null });
 export const usePayment = () => useContext(PaymentContext);
@@ -50,9 +51,24 @@ export default function PaymentProvider({ children }) {
 
   const details = programDetails(program);
 
+  // Meta Pixel: amount for checkout events (API price, falls back to the configured ₹999).
+  const programRef = useRef(program);
+  programRef.current = program;
+  const checkoutTracked = useRef(false);
+  const pixelValue = () => ({
+    value: Number(programRef.current?.price ?? PRICE_VALUE),
+    currency: programRef.current?.currency || 'INR',
+    content_name: CONTENT_NAME,
+    content_type: 'product',
+  });
+
   const openCheckout = useCallback(() => {
     setError('');
     setOpened(true);
+    if (!checkoutTracked.current) {
+      checkoutTracked.current = true; // once per page load, so reopening the form doesn't double count
+      track('InitiateCheckout', pixelValue());
+    }
   }, []);
 
   const close = () => {
@@ -84,6 +100,9 @@ export default function PaymentProvider({ children }) {
       }
       const url = await startPurchase({ programId, ...form });
       allowLeave(); // no "Leave site?" prompt when going to the payment page
+      track('AddPaymentInfo', pixelValue());
+      // Short pause so the pixel request can leave before the browser navigates away.
+      await new Promise((r) => setTimeout(r, 300));
       window.location.href = url;
     } catch (err) {
       setError(err.message || 'Unable to start payment. Please try again.');

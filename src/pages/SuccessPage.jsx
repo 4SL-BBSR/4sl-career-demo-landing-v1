@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button, Container, Text, Title } from '@mantine/core';
 import {
   IconCircleCheckFilled,
@@ -14,7 +14,8 @@ import {
   IconMail,
   IconPhone,
 } from '@tabler/icons-react';
-import { ACCESS_URL_HOSTS, LINKS, SUPPORT } from '../config';
+import { ACCESS_URL_HOSTS, LINKS, PRICE_VALUE, SUPPORT } from '../config';
+import { CONTENT_NAME, track } from '../lib/pixel';
 import PageLayout from './PageLayout';
 
 const PAID_STATUSES = ['paid', 'success', 'successful', 'completed', 'captured'];
@@ -66,6 +67,24 @@ export default function SuccessPage() {
   const accessUrl = safeAccessUrl(params.get('access_url'));
   const paid = PAID_STATUSES.includes(status);
   const [copied, setCopied] = useState(false);
+
+  // Meta Pixel Purchase — once per purchase (a page refresh won't count it again).
+  // eventID = purchase_id lets Meta de-duplicate it with the same event sent via Conversions API.
+  useEffect(() => {
+    if (!paid) return;
+    const key = `c360_purchase_tracked_${purchaseId || 'unknown'}`;
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, '1');
+    } catch {
+      /* storage unavailable — still track */
+    }
+    track(
+      'Purchase',
+      { value: PRICE_VALUE, currency: 'INR', content_name: CONTENT_NAME, content_type: 'product', content_ids: purchaseId ? [purchaseId] : undefined },
+      purchaseId ? { eventID: purchaseId } : undefined,
+    );
+  }, [paid, purchaseId]);
 
   const copyId = async () => {
     try {

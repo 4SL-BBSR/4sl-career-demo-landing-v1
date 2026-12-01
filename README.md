@@ -60,3 +60,17 @@ src/
   pages/                SuccessPage, PolicyPage, PageLayout
   components/           one file per landing section + PaymentProvider, ExitIntentModal, InlineVideo
 ```
+
+## Meta Pixel
+
+Dataset / Pixel ID **`4866296050259110`**. The base code (with `PageView`) is in `index.html`; conversion events are sent from `src/lib/pixel.js`:
+
+| Event              | When                                                              |
+| ------------------ | ----------------------------------------------------------------- |
+| `PageView`         | Every page load                                                   |
+| `InitiateCheckout` | Enroll Now registration form opens (once per page load)           |
+| `AddPaymentInfo`   | Registration done, visitor is sent to the payment page            |
+| `Lead`             | Exit popup enquiry saved                                          |
+| `Purchase`         | `/success` with `status=paid` — value 999 INR (`PRICE_VALUE`), once per `purchase_id`, `eventID = purchase_id` (for de-duplication with Conversions API) |
+
+Check events in **Events Manager → Test events**, or with the Meta Pixel Helper Chrome extension.

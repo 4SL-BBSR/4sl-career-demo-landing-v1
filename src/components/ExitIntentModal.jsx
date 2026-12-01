@@ -7,6 +7,7 @@ import { allowLeave, isLeaveAllowed } from '../lib/leaveGuard';
 import { toMobileDigits } from '../lib/mobile';
 import { sendEnquiry } from '../lib/enquiry';
 import { INDIAN_STATES } from '../data/states';
+import { CONTENT_NAME, track } from '../lib/pixel';
 
 const SHOWN_KEY = 'c360_exit_popup_shown';
 const REASONS = ['Need more details', 'Price / payment', 'Will join later', 'Talk to a counsellor', 'Language query'];
@@ -168,6 +169,7 @@ export default function ExitIntentModal() {
       // remark: selected chips + free-text note, e.g. "Price / payment, Will join later — Need EMI"
       const remark = [reasons.join(', '), form.note.trim()].filter(Boolean).join(' — ');
       await sendEnquiry({ ...form, remark });
+      track('Lead', { content_name: CONTENT_NAME, content_category: 'exit-popup enquiry' });
       setDone(true);
       setTimeout(() => setOpened(false), 1600);
     } catch (e) {
