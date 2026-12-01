@@ -30,7 +30,7 @@ export default function Navbar() {
     >
       <Container className="flex h-16 items-center justify-between md:h-[72px]">
         <a href="#top" className="flex items-center gap-2 no-underline" aria-label="Career 360° home">
-          <Logo className="block h-9 w-auto md:h-10" />
+          <Logo className="block h-10 w-auto md:h-12" />
           <span className="hidden border-l border-slate-200 pl-2 text-sm font-semibold text-brand-800 sm:inline">
             Career 360°
           </span>

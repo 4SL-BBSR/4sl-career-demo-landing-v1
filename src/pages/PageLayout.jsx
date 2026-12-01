@@ -17,7 +17,7 @@ export default function PageLayout({ title, children, showBack = true }) {
       <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
         <Container className="flex h-16 items-center justify-between md:h-[72px]">
           <a href={LINKS.home} className="flex items-center gap-2 no-underline" aria-label="Career 360° home">
-            <Logo className="block h-9 w-auto md:h-10" />
+            <Logo className="block h-10 w-auto md:h-12" />
             <span className="hidden border-l border-slate-200 pl-2 text-sm font-semibold text-brand-800 sm:inline">
               Career 360°
             </span>

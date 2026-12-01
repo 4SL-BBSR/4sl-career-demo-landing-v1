@@ -49,9 +49,8 @@ export const AUTHOR_PHOTO = '/manish-khan.png';
 export const PRICE = '₹999';
 export const PRICE_NOTE = 'Including GST';
 
-// 4SL Academy logo — save the file as public/4sl-academy-logo.png.
-// Until that file exists, the old 4SL logo below is shown instead.
-export const LOGO_URL = '/4sl-academy-logo.png';
+// 4SL Academy logo (public/logo.jpeg). If it fails to load, the old 4SL logo below is shown instead.
+export const LOGO_URL = '/logo.jpeg';
 export const LOGO_FALLBACK_URL = 'https://4sl-career.career360ai.com/4sl_logo.png';
 
 // Pages on this site (see src/main.jsx) + external links

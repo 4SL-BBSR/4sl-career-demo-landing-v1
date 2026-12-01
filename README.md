@@ -44,7 +44,7 @@ The `success_url` sent to the payment API is built from the **current site addre
 
 - **Video:** `VIDEO_URL` and `VIDEO_POSTER`. The video plays inline in the hero.
 - **Exit popup:** set `EXIT_NOTE_ENDPOINT` to the URL that should receive notes (sent as a JSON POST). While it is empty, notes are only logged to the browser console.
-- **Logo:** save it as `public/4sl-academy-logo.png` (the old logo shows until then).
+- **Logo:** `public/logo.jpeg` (`LOGO_URL`).
 - **Content:** landing page text lives in `src/data/content.js`; policy text in `src/data/policies.js`.
 
 ## Structure
