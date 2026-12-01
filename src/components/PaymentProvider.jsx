@@ -4,6 +4,7 @@ import { IconAlertCircle, IconLock, IconMail, IconPhone, IconUser } from '@table
 import { PRICE, PRICE_NOTE } from '../config';
 import { fetchProgram, startPurchase } from '../lib/payment';
 import { allowLeave } from '../lib/leaveGuard';
+import { toMobileDigits } from '../lib/mobile';
 import ErrorBoundary from './ErrorBoundary';
 
 const PaymentContext = createContext({ openCheckout: () => {}, isCheckoutOpen: false });
@@ -35,7 +36,8 @@ export default function PaymentProvider({ children }) {
 
   // Read the value right away: React clears e.currentTarget before the state updater runs.
   const set = (key) => (e) => {
-    const { value } = e.currentTarget;
+    const raw = e.currentTarget.value;
+    const value = key === 'mobile' ? toMobileDigits(raw) : raw; // digits only, max 10
     setForm((f) => ({ ...f, [key]: value }));
   };
 
@@ -116,7 +118,7 @@ export default function PaymentProvider({ children }) {
               placeholder="10-digit mobile number"
               type="tel"
               inputMode="numeric"
-              maxLength={10}
+              pattern="[0-9]*"
               leftSection={<IconPhone size={16} />}
               value={form.mobile}
               onChange={set('mobile')}

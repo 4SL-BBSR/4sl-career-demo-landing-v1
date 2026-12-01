@@ -4,6 +4,7 @@ import { IconCircleCheckFilled, IconPhone, IconUser } from '@tabler/icons-react'
 import { EXIT_INTENT_DELAY_MS, EXIT_NOTE_ENDPOINT } from '../config';
 import { usePayment } from './PaymentProvider';
 import { allowLeave, isLeaveAllowed } from '../lib/leaveGuard';
+import { toMobileDigits } from '../lib/mobile';
 
 const SHOWN_KEY = 'c360_exit_popup_shown';
 const REASONS = ['Need more details', 'Price / payment', 'Will join later', 'Talk to a counsellor', 'Language query'];
@@ -139,7 +140,8 @@ export default function ExitIntentModal() {
 
   // Read the value right away: React clears e.currentTarget before the state updater runs.
   const set = (key) => (e) => {
-    const { value } = e.currentTarget;
+    const raw = e.currentTarget.value;
+    const value = key === 'mobile' ? toMobileDigits(raw) : raw; // digits only, max 10
     setForm((f) => ({ ...f, [key]: value }));
   };
   const hasNote = form.note.trim() || reasons.length || form.mobile.trim();
@@ -226,7 +228,7 @@ export default function ExitIntentModal() {
               placeholder="Mobile (for a callback)"
               type="tel"
               inputMode="numeric"
-              maxLength={10}
+              pattern="[0-9]*"
               leftSection={<IconPhone size={15} />}
               value={form.mobile}
               onChange={set('mobile')}
