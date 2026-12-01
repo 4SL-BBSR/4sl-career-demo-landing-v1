@@ -1,4 +1,4 @@
-import { API_BASE, API_KEY, PROGRAM_CODE, SUCCESS_URL } from '../config';
+import { API_BASE, API_KEY, PROGRAM_CODE, getSuccessUrl } from '../config';
 
 async function request(path, { method = 'GET', body } = {}) {
   const res = await fetch(`${API_BASE}${path}`, {
@@ -38,12 +38,12 @@ export async function startPurchase({ programId, name, email, mobile }) {
 
   const purchase = await request('/public/program-purchase/pay-now', {
     method: 'POST',
-    body: { program_id: programId, user_id: userId, success_url: SUCCESS_URL },
+    body: { program_id: programId, user_id: userId, success_url: getSuccessUrl() },
   });
   const paymentUrl = purchase?.payment_url;
   if (!paymentUrl) throw new Error('Payment link was not returned. Please try again.');
 
-  // Kept for the existing /success page, which reads these values.
+  // Kept so support can match a purchase if the buyer returns without query details.
   try {
     localStorage.setItem('program_id', programId);
     localStorage.setItem('user_id', userId);
