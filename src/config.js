@@ -33,8 +33,10 @@ export const SUPPORT = { email: 'sales@4slonline.com', phone: '+91 9124570367' }
 
 // Programme explanation video — an .mp4 plays in a <video> player;
 // a YouTube/Vimeo embed URL plays in an iframe.
-export const VIDEO_URL = 'https://4sl-career.career360ai.com/safe-life-video.mp4';
-export const VIDEO_POSTER = 'https://4sl-career.career360ai.com/safe-life.png';
+// Default: files inside public/ so they ship with every build (public/safe-life-video.mp4, public/safe-life.png).
+// To host the video elsewhere (CDN, S3, YouTube embed), set VITE_VIDEO_URL / VITE_VIDEO_POSTER in .env.
+export const VIDEO_URL = env.VITE_VIDEO_URL || '/safe-life-video.mp4';
+export const VIDEO_POSTER = env.VITE_VIDEO_POSTER || '/safe-life.png';
 
 // Exit-intent popup ("Leaving already?" + quick note) saves leads via POST {API_BASE}/public/enquiry
 // with { name, mobile, email, state, verification, remark, source }.
@@ -49,9 +51,8 @@ export const AUTHOR_PHOTO = '/manish-khan.png';
 export const PRICE = '₹999';
 export const PRICE_NOTE = 'Including GST';
 
-// 4SL Academy logo (public/logo.jpeg). If it fails to load, the old 4SL logo below is shown instead.
+// 4SL Academy logo (public/logo.jpeg)
 export const LOGO_URL = '/logo.jpeg';
-export const LOGO_FALLBACK_URL = 'https://4sl-career.career360ai.com/4sl_logo.png';
 
 // Pages on this site (see src/main.jsx) + external links
 export const LINKS = {

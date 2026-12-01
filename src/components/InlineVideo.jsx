@@ -40,9 +40,30 @@ const InlineVideo = forwardRef(function InlineVideo({ className = '' }, ref) {
   const [playing, setPlaying] = useState(false);
   const [inView, setInView] = useState(true);
   const [dismissed, setDismissed] = useState(false);
+  const [failed, setFailed] = useState(false); // video file missing / not playable → show placeholder
   const previewRef = useRef(false); // true while the silent (muted) autoplay preview is running
+  const failedRef = useRef(false);
+  failedRef.current = failed;
 
-  const floating = isFileVideo && started && playing && !inView && !dismissed;
+  const floating = isFileVideo && !failed && started && playing && !inView && !dismissed;
+
+  // 0. Check the video file really exists. If the server sends back a web page instead
+  //    (e.g. the file was not uploaded and the site falls back to index.html), show a placeholder.
+  useEffect(() => {
+    if (!isFileVideo) return undefined;
+    let cancelled = false;
+    fetch(VIDEO_URL, { method: 'HEAD', cache: 'no-store' })
+      .then((r) => {
+        const type = (r.headers.get('content-type') || '').toLowerCase();
+        if (!cancelled && (!r.ok || type.includes('text/html'))) setFailed(true);
+      })
+      .catch(() => {
+        /* cross-origin host without CORS — can't tell; let the <video> element decide */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // 1. Desktop only: autoplay after the page is loaded — with sound if the browser allows it.
   //    Browsers block autoplay with sound until the visitor has interacted with the site, so if that
@@ -53,7 +74,7 @@ const InlineVideo = forwardRef(function InlineVideo({ className = '' }, ref) {
 
     const cancelIdle = whenPageIdle(async () => {
       const v = videoRef.current;
-      if (!v || !v.paused) return;
+      if (!v || !v.paused || failedRef.current) return;
       try {
         v.muted = false;
         await v.play();
@@ -192,6 +213,14 @@ const InlineVideo = forwardRef(function InlineVideo({ className = '' }, ref) {
     );
   }
 
+  if (failed) {
+    return (
+      <div ref={wrapRef} className={`relative aspect-video w-full overflow-hidden rounded-3xl ${className}`}>
+        <VideoPlaceholder />
+      </div>
+    );
+  }
+
   return (
     // The slot keeps its size in the hero while the video floats, so the layout never jumps.
     <div ref={wrapRef} className={`relative aspect-video w-full rounded-3xl bg-brand-50 ${floating ? '' : className}`}>
@@ -212,6 +241,7 @@ const InlineVideo = forwardRef(function InlineVideo({ className = '' }, ref) {
           muted
           preload="none"
           onClick={floating ? toggleMute : undefined}
+          onError={() => setFailed(true)}
         />
 
         {/* Before playback: thumbnail with play button */}
@@ -265,7 +295,8 @@ function PosterButton({ onClick }) {
       onClick={onClick}
       aria-label="Play programme video"
       className="group absolute inset-0 flex cursor-pointer items-center justify-center border-0 bg-cover bg-center p-0 text-white"
-      style={{ backgroundImage: `url(${VIDEO_POSTER})` }}
+      // Navy gradient underneath, so a missing thumbnail still looks intentional.
+      style={{ backgroundImage: `url(${VIDEO_POSTER}), linear-gradient(135deg, #172C69 0%, #1F3A8A 60%, #3D5FB8 100%)` }}
     >
       <span className="absolute inset-0 bg-brand-950/15 transition group-hover:bg-brand-950/30" />
       <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-brand-800 text-white shadow-xl ring-8 ring-white/40 transition group-hover:scale-105">
@@ -275,6 +306,20 @@ function PosterButton({ onClick }) {
         ▶ Watch before you enrol · 10 min
       </span>
     </button>
+  );
+}
+
+/** Shown when the video file can't be loaded — keeps the hero tidy instead of a broken player. */
+function VideoPlaceholder() {
+  return (
+    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-brand-900 via-brand-800 to-brand-600 p-6 text-center text-white">
+      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/15 ring-8 ring-white/10">
+        <IconPlayerPlayFilled size={24} />
+      </span>
+      <span className="text-xl font-semibold md:text-2xl">Career 360°</span>
+      <span className="text-sm text-brand-100">Plan · Learn · Verify · Grow</span>
+      <span className="rounded-full bg-white/10 px-3 py-1 text-xs text-brand-100">Programme overview video coming soon</span>
+    </div>
   );
 }
 

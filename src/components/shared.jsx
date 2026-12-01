@@ -1,6 +1,6 @@
 import { Button, Text, Title } from '@mantine/core';
 import { IconArrowRight } from '@tabler/icons-react';
-import { LOGO_FALLBACK_URL, LOGO_URL } from '../config';
+import { LOGO_URL } from '../config';
 import { usePayment, useProgram } from './PaymentProvider';
 
 /**
@@ -39,18 +39,9 @@ export function PayButton({
   );
 }
 
-/** 4SL Academy logo; falls back to the old logo if the new file is missing. */
+/** 4SL Academy logo (public/logo.jpeg). */
 export function Logo({ className = '' }) {
-  return (
-    <img
-      src={LOGO_URL}
-      alt="4SL Academy"
-      className={className}
-      onError={(e) => {
-        if (e.currentTarget.src !== LOGO_FALLBACK_URL) e.currentTarget.src = LOGO_FALLBACK_URL;
-      }}
-    />
-  );
+  return <img src={LOGO_URL} alt="4SL Academy" className={className} />;
 }
 
 /** Highlights one key word of a headline in the theme colour (#1F3A8A). Use `light` on navy backgrounds. */

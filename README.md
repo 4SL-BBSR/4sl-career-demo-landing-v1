@@ -42,7 +42,7 @@ The `success_url` sent to the payment API is built from the **current site addre
 
 ## Configuration — `src/config.js`
 
-- **Video:** `VIDEO_URL` and `VIDEO_POSTER`. The video plays inline in the hero.
+- **Video:** put the files in `public/` as `safe-life-video.mp4` and `safe-life.png` so they ship with every build (or set `VITE_VIDEO_URL` / `VITE_VIDEO_POSTER` in `.env` to host them elsewhere). If the video can't be loaded, the hero shows a "video coming soon" placeholder instead of a broken player.
 - **Exit popup:** saves leads to `POST {VITE_BASE_URL_CAREER}/public/enquiry` as `{ name, mobile, email, state, verification, remark, source }`. `ENQUIRY_SOURCE` (`landing-page`) and `ENQUIRY_VERIFICATION` (`Self-Verification`) are set in `config.js`; `remark` = the picked chips + the typed note.
 - **Logo:** `public/logo.jpeg` (`LOGO_URL`).
 - **Content:** landing page text lives in `src/data/content.js`; policy text in `src/data/policies.js`.
