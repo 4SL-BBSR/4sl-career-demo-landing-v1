@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Container, SegmentedControl, Text, Title } from '@mantine/core';
 import { curriculum, languages } from '../data/content';
-import { SectionHeader, Hl } from './shared';
+import { PayButton, SectionHeader, Hl } from './shared';
 
 // Pre-compute running chapter numbers (01–25) across the stages.
 let counter = 0;
@@ -82,6 +82,9 @@ export default function Curriculum() {
                 Recorded learning planned in Hindi, English, Bengali and Gujarati. Learn at your own pace, revisit
                 important topics and revise whenever needed.
               </Text>
+              <div className="mt-6">
+                <PayButton size="md" />
+              </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
               {languages.map((l) => (
