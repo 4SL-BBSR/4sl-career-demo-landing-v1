@@ -1,5 +1,5 @@
-import { Alert, Badge, Container, Text, Title } from '@mantine/core';
-import { IconCircleCheckFilled, IconInfoCircle, IconSparkles } from '@tabler/icons-react';
+import { Badge, Container, Text, Title } from '@mantine/core';
+import { IconCircleCheckFilled, IconSparkles } from '@tabler/icons-react';
 import { skillTrustFeatures } from '../data/content';
 import { Hl } from './shared';
 
@@ -33,19 +33,6 @@ export default function Bonus() {
               ))}
             </ul>
           </div>
-
-          <Alert
-            mt="xl"
-            variant="light"
-            color="yellow"
-            radius="lg"
-            icon={<IconInfoCircle />}
-            title="Important"
-            className="relative border border-amber-200"
-          >
-            Application modules are proposed or under development. This learning benefit does not promise access to
-            tools that are not live.
-          </Alert>
         </div>
       </Container>
     </section>
