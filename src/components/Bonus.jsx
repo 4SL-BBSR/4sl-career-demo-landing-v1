@@ -1,6 +1,6 @@
 import { Badge, Container, Text, Title } from '@mantine/core';
 import { IconCircleCheckFilled, IconSparkles } from '@tabler/icons-react';
-import { skillTrustFeatures } from '../data/content';
+import { career360aiFeatures } from '../data/content';
 import { Hl, PayButton } from './shared';
 
 export default function Bonus() {
@@ -15,10 +15,10 @@ export default function Bonus() {
                 Bonus Included
               </Badge>
               <Title order={2} mt="md" className="text-[1.5rem] leading-snug text-slate-900 md:text-[1.875rem]">
-                Discover <Hl>SkillTrustAI</Hl> — the Future of AI-Powered Career Preparation
+                Discover <Hl>Career360AI</Hl> — the Future of AI-Powered Career Preparation
               </Title>
               <Text mt="md" size="md" className="text-slate-600">
-                SkillTrustAI is an AI-powered career and professional trust platform concept from 4SL Background Check
+                Career360AI is an AI-powered career and professional trust platform concept from 4SL Background Check
                 Pvt. Ltd. Its <b className="text-slate-900">60-minute awareness training</b> introduces the proposed
                 capabilities.
               </Text>
@@ -28,7 +28,7 @@ export default function Bonus() {
             </div>
 
             <ul className="m-0 list-none space-y-3 p-0">
-              {skillTrustFeatures.map((f) => (
+              {career360aiFeatures.map((f) => (
                 <li key={f} className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
                   <IconCircleCheckFilled size={20} className="mt-0.5 shrink-0 text-brand-800" />
                   <span className="font-medium text-slate-800">{f}</span>

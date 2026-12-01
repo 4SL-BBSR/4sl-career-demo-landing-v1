@@ -55,10 +55,10 @@ export const policies = {
         ],
       },
       {
-        heading: 'SkillTrustAI',
+        heading: 'Career360AI',
         paragraphs: [
-          'Career 360° may include awareness training about SkillTrustAI and its proposed career-related tools and capabilities.',
-          'If an actual SkillTrustAI application or any of its features is available separately, its use may be subject to a separate privacy notice, additional terms and applicable consent arrangements. Access to awareness training does not automatically provide access to every application feature.',
+          'Career 360° may include awareness training about Career360AI and its proposed career-related tools and capabilities.',
+          'If an actual Career360AI application or any of its features is available separately, its use may be subject to a separate privacy notice, additional terms and applicable consent arrangements. Access to awareness training does not automatically provide access to every application feature.',
         ],
       },
       {
@@ -130,7 +130,7 @@ export const policies = {
           'Course completion certificate, subject to the published completion requirements.',
           'Self-verification benefit and eligible certificate only within the expressly included check scope and applicable eligibility requirements.',
           'Lifetime access to eligible recorded learning resources under the published access terms.',
-          'SkillTrustAI awareness training, if included in the purchased package.',
+          'Career360AI awareness training, if included in the purchased package.',
         ],
       },
       {
@@ -166,9 +166,9 @@ export const policies = {
         ],
       },
       {
-        heading: 'SkillTrustAI',
+        heading: 'Career360AI',
         paragraphs: [
-          'Programme training may introduce proposed or available SkillTrustAI features, such as AI-assisted resume creation, job matching, document management and other career-related tools. Describing a proposed or developing feature does not guarantee access to live software. Availability, access requirements and any separate terms will depend on the specific product and purchased package.',
+          'Programme training may introduce proposed or available Career360AI features, such as AI-assisted resume creation, job matching, document management and other career-related tools. Describing a proposed or developing feature does not guarantee access to live software. Availability, access requirements and any separate terms will depend on the specific product and purchased package.',
         ],
       },
       {

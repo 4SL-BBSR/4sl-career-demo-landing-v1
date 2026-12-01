@@ -23,7 +23,7 @@ export default function Footer() {
         <Text size="xs" mt="xl" className="leading-relaxed text-brand-300">
           <b className="text-brand-100">Disclaimer:</b> Career 360° is an educational and professional development
           programme. It does not guarantee employment, interviews, selection, salary increases or specific career
-          outcomes. Certificate eligibility, verification scope, SkillTrustAI availability, live classes and lifetime
+          outcomes. Certificate eligibility, verification scope, Career360AI availability, live classes and lifetime
           learning access are subject to published programme terms.
         </Text>
 

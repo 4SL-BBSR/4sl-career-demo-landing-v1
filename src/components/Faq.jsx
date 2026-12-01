@@ -9,7 +9,7 @@ export default function Faq() {
         <SectionHeader
           eyebrow="Have Questions?"
           title={<>Frequently Asked <Hl>Questions</Hl></>}
-          description="Answers about programme access, certificates, live classes and SkillTrustAI."
+          description="Answers about programme access, certificates, live classes and Career360AI."
         />
 
         <div className="mx-auto max-w-3xl">

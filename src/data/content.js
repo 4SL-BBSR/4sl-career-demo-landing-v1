@@ -125,10 +125,10 @@ export const benefits = [
   { icon: IconUsersGroup, title: 'Expert-Led Live Classes', text: 'Scheduled sessions for additional learning.' },
   { icon: IconHelpCircle, title: 'Doubt Clearance', text: 'Questions and clarification during designated sessions.' },
   { icon: IconInfinity, title: 'Lifetime Recorded Access', text: 'Eligible course recordings and resources, subject to published access terms.' },
-  { icon: IconSparkles, title: 'SkillTrustAI Awareness Training', text: 'Training on proposed AI-powered career tools and workflows.' },
+  { icon: IconSparkles, title: 'Career360AI Awareness Training', text: 'Training on proposed AI-powered career tools and workflows.' },
 ];
 
-export const skillTrustFeatures = [
+export const career360aiFeatures = [
   'AI Resume Builder & Job Matching',
   'Smart Multi-Job Application',
   'Digital Document Vault & One-Link Professional Profile',
@@ -172,8 +172,8 @@ export const faqs = [
     a: 'No. Career 360° is an educational and career-development programme. It does not guarantee interviews, job offers, selection or placement.',
   },
   {
-    q: 'Is SkillTrustAI already live?',
-    a: 'Some SkillTrustAI modules are proposed or under development. Availability varies by feature, so please check which tools are live before expecting access to them.',
+    q: 'Is Career360AI already live?',
+    a: 'Some Career360AI modules are proposed or under development. Availability varies by feature, so please check which tools are live before expecting access to them.',
   },
   {
     q: 'What does lifetime access mean?',
