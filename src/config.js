@@ -46,7 +46,7 @@ export const ENQUIRY_VERIFICATION = 'Self-Verification';
 export const EXIT_INTENT_DELAY_MS = 8000;
 
 // Author photo (served from /public)
-export const AUTHOR_PHOTO = '/manish-khan.png';
+export const AUTHOR_PHOTO = '/manish-khan-v1.png';
 
 export const PRICE = '₹999';
 // Numeric price for Meta Pixel events when the API price isn't available (e.g. on the /success page).
